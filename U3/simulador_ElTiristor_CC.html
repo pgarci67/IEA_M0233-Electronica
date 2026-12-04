@@ -3,502 +3,686 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador del Tiristor (SCR) en Corrent Continu - Mòdul 0233</title>
+  <title>Simulador del Tiristor en Corrent Continu (CC) - Mòdul 0233</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    :root {
-      --primary: #1e40af;
-      --primary-light: #3b82f6;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #cbd5e1;
-      --radius: 10px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; }
-
-    .container { max-width: 1020px; margin: 0 auto; }
-
-    header { background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); color: white; padding: 1.5rem; border-radius: var(--radius); margin-bottom: 1.5rem; text-align: center; }
-    header h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
-    header p { opacity: 0.9; font-size: 0.95rem; }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 2px solid var(--bg); padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-
-    .status-badge { padding: 0.35rem 0.9rem; border-radius: 9999px; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .st-blocked { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .st-conducting { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .st-latched { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-
-    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; align-items: stretch; }
-    .control-group { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .control-group label { font-size: 0.85rem; font-weight: 700; color: #334155; display: flex; justify-content: space-between; }
-    .control-group input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
-
-    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
-    button.action-btn { padding: 0.5rem 0.85rem; border: 1px solid var(--border); border-radius: 7px; background: #ffffff; color: var(--text); font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.15s ease; }
-    button.action-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
-    button.action-btn.switch-on { background: #dcfce7; border-color: #16a34a; color: #14532d; }
-    button.action-btn.switch-off { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
-
-    .canvas-container { background: #0f172a; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; }
-    canvas { display: block; width: 100%; height: auto; }
-
-    .meters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-top: 1.2rem; }
-    .meter-card { background: #1e293b; color: #e2e8f0; padding: 0.8rem 0.9rem; border-radius: 8px; border-left: 4px solid #22c55e; }
-    .meter-card .m-title { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
-    .meter-card .m-val { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 1.15rem; font-weight: 800; color: #4ade80; margin-top: 0.15rem; }
-    .meter-card .m-sub { font-size: 0.72rem; color: #64748b; margin-top: 0.1rem; }
-
-    .notes-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #3b82f6; padding: 1rem 1.2rem; border-radius: 8px; margin-top: 1.2rem; font-size: 0.92rem; }
-    .notes-box h4 { color: var(--primary); margin-bottom: 0.4rem; }
-    .notes-box code { background: #e2e8f0; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: monospace; font-weight: 600; color: #0f172a; }
-
-    footer { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; user-select: none; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    canvas { display: block; background-color: #020617; }
   </style>
 </head>
-<body>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
 
-<div class="container">
-  <header>
-    <h1>Simulador: El Tiristor (SCR 2N6398) en Corrent Continu</h1>
-    <p>Mòdul 0233 Electrònica — Activació per porta (IGT ≈ 6 mA), enclavament i desconnexió en CC</p>
+  <!-- Capçalera corporativa -->
+  <header class="bg-slate-800/90 backdrop-blur border-b border-slate-700 p-4 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 p-2.5 rounded-xl shadow-lg shadow-blue-600/30">
+          <i class="fa-solid fa-bolt text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-blue-400">El Tiristor (SCR) en Corrent Continu (CC)</h1>
+          <p class="text-xs text-slate-400">EE10 Instal·lacions Elèctriques i Automàtiques | Mòdul 0233 (Pablo García Mangas)</p>
+        </div>
+      </div>
+
+      <!-- Accessos directes a les figures del document -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-700">
+        <span class="text-xs text-slate-400 font-mono px-2">Passos Apunts:</span>
+        <button onclick="applyPreset(1)" id="pre1" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-blue-600 text-white">Fig.1 (70%)</button>
+        <button onclick="applyPreset(2)" id="pre2" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Fig.2 (10%)</button>
+        <button onclick="applyPreset(3)" id="pre3" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Fig.3 (90% Latch)</button>
+        <button onclick="applyPreset(4)" id="pre4" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Fig.4 (J1 Obert)</button>
+      </div>
+    </div>
   </header>
 
-  <div class="card">
-    <h2>
-      <span>Circuit de prova en Corrent Continu (VCC = 12 V · V1 = 10 V)</span>
-      <span id="scr-status-badge" class="status-badge st-blocked">Estat: Bloqueig Directe</span>
-    </h2>
+  <!-- Contingut Principal -->
+  <main class="max-w-7xl mx-auto w-full p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
 
-    <div class="controls-grid">
-      <div class="control-group">
-        <label for="r1-slider">
-          <span>Potenciòmetre R1 (10 kΩ · Key=B):</span>
-          <span id="lbl-r1">70 %</span>
-        </label>
-        <input type="range" id="r1-slider" min="0" max="100" step="1" value="70" oninput="onR1Change()">
-        <div style="font-size: 0.78rem; color: #64748b;">Menys % de R1 ⇒ més tensió VG i més corrent IG.</div>
-      </div>
+    <!-- Columna Esquerra: Controls, Estat i Explicació -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
 
-      <div class="control-group">
-        <div style="font-size: 0.85rem; font-weight: 700; color: #334155;">Interruptor d'alimentació J1 (Key = A):</div>
-        <div class="btn-row">
-          <button id="btn-j1" class="action-btn switch-on" onclick="toggleJ1()">J1: TANCAT (Alimentat)</button>
+      <!-- Estat del Tiristor -->
+      <div id="statusCard" class="bg-slate-800 rounded-2xl p-4 border-2 border-slate-700 shadow-xl flex items-center justify-between transition-colors duration-300">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Estat del Tiristor D1 (2N6398):</div>
+          <div id="txtScrState" class="text-xl font-extrabold text-slate-300 font-mono mt-0.5">BLOQUEIG DIRECTE (TALL)</div>
+          <div id="txtScrSub" class="text-xs text-slate-400 mt-1">IG &lt; IGT (6 mA) — No hi ha conducció</div>
         </div>
-        <div style="font-size: 0.78rem; color: #64748b;">En CC cal obrir J1 per tallar el corrent d'ànode.</div>
-      </div>
-
-      <div class="control-group">
-        <div style="font-size: 0.85rem; font-weight: 700; color: #334155;">Passos guiats del document:</div>
-        <div class="btn-row">
-          <button class="action-btn" onclick="presetStep(1)">1. Bloquejat (70%)</button>
-          <button class="action-btn" onclick="presetStep(2)">2. Dispara (10%)</button>
-          <button class="action-btn" onclick="presetStep(3)">3. Enclavat (90%)</button>
-          <button class="action-btn" onclick="presetStep(4)">4. Obre J1</button>
+        <div id="bulbBadge" class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-600 text-2xl transition-all duration-300">
+          <i class="fa-solid fa-lightbulb"></i>
         </div>
       </div>
+
+      <!-- Controls del Circuit -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col gap-4">
+        <h2 class="text-sm font-semibold text-blue-400 border-b border-slate-700 pb-2 flex items-center justify-between">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-sliders"></i> Controls del Circuit</span>
+          <span class="text-xs font-mono text-amber-400">IGT ≈ 6.00 mA</span>
+        </h2>
+
+        <!-- Potenciòmetre R1 -->
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-center text-xs font-mono mb-2">
+            <span class="text-slate-300 font-bold">Potenciòmetre R1 (10 kΩ):</span>
+            <span id="lblR1Percent" class="px-2 py-0.5 rounded bg-blue-600/20 border border-blue-500/50 text-blue-300 font-bold">70%</span>
+          </div>
+          <input type="range" id="sliderR1" min="0" max="100" value="70" step="1" oninput="onSliderChange(this.value)" class="w-full accent-blue-500 cursor-pointer">
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+            <span>0% (Màx. IG)</span>
+            <span>50%</span>
+            <span>100% (Mín. IG)</span>
+          </div>
+        </div>
+
+        <!-- Interruptor J1 -->
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col gap-2">
+          <div class="flex justify-between items-center text-xs font-mono">
+            <span class="text-slate-300 font-bold">Interruptor Alimentació (J1):</span>
+            <span id="lblJ1Status" class="text-emerald-400 font-bold">TANCAT (VCC Connectat)</span>
+          </div>
+          <button id="btnJ1" onclick="toggleJ1()" class="w-full py-2.5 px-4 rounded-xl border bg-emerald-600/20 border-emerald-500 text-emerald-300 hover:bg-emerald-600/30 font-mono text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95">
+            <i id="iconJ1" class="fa-solid fa-link"></i>
+            <span id="txtBtnJ1">Obrir Interruptor J1 (Tallar Corrent Ànode)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Explicació Pedagògica Dinàmica -->
+      <div class="bg-slate-800/90 rounded-2xl p-4 border border-blue-500/40 shadow-xl flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <h3 id="expTitle" class="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-book-open"></i> 1. Estat Inicial: Bloqueig Directe (IG &lt; IGT)
+          </h3>
+          <p id="expText" class="text-xs text-slate-300 leading-relaxed">
+            Amb el potenciòmetre <b>R1 al 70%</b>, el corrent que arriba a la Porta és <b>IG = 1.339 mA</b>, inferior als <b>6 mA</b> necessaris per disparar el tiristor 2N6398. Encara que es compleix VA &gt; VK, el tiristor es comporta com un interruptor obert: tota la tensió <b>VCC (12 V)</b> cau entre ànode i càtode (VSCR = 12.00 V) i la bombeta X1 resta apagada.
+          </p>
+        </div>
+
+        <!-- Barra de progrés d'IG respecte al llindar de 6 mA -->
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <div class="flex justify-between text-[11px] font-mono mb-1">
+            <span class="text-slate-400">Corrent de Porta (IG):</span>
+            <span id="lblIgBar" class="text-amber-400 font-bold">1.339 mA / 6.000 mA</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden relative">
+            <div id="barIg" class="h-full bg-amber-500 transition-all duration-150" style="width: 22%;"></div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <div class="canvas-container">
-      <canvas id="scr-canvas" width="940" height="390"></canvas>
+    <!-- Columna Dreta: Esquema Elèctric i Polímetres -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Canvas del Circuit -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col">
+        <div class="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-blue-400"></i> Esquema del Circuit de Prova (Multisim)
+          </h2>
+          <span class="text-xs font-mono text-slate-400">VCC = 12V | V1 = 10V | D1 = 2N6398</span>
+        </div>
+
+        <div class="bg-slate-950 rounded-xl p-2 border border-slate-800 flex justify-center items-center">
+          <canvas id="scrCanvas" width="720" height="390" class="w-full h-auto"></canvas>
+        </div>
+      </div>
+
+      <!-- Taula Resum dels 5 Instruments de Mesura -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+          <i class="fa-solid fa-gauge-high text-emerald-400"></i> Lectures dels Instruments Digitals
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 font-mono">
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">U2 (Corrent Ànode)</div>
+            <div id="mU2" class="text-sm font-bold text-emerald-400 mt-0.5">1.776 µA</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">VLAMP (Bombeta)</div>
+            <div id="mVlamp" class="text-sm font-bold text-sky-400 mt-0.5">0.020 mV</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">VSCR (Ànode-Càtode)</div>
+            <div id="mVscr" class="text-sm font-bold text-amber-400 mt-0.5">12.000 V</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">IG (Corrent Porta)</div>
+            <div id="mIg" class="text-sm font-bold text-purple-400 mt-0.5">1.339 mA</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center col-span-2 sm:col-span-1">
+            <div class="text-[10px] text-slate-400">VG (Tensió Porta)</div>
+            <div id="mVg" class="text-sm font-bold text-rose-400 mt-0.5">0.187 V</div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <div class="meters-grid">
-      <div class="meter-card">
-        <div class="m-title">Amperímetre U2 (Ànode)</div>
-        <div class="m-val" id="m-u2">1.776 µA</div>
-        <div class="m-sub">Corrent càrrega X1 + D1</div>
-      </div>
-      <div class="meter-card">
-        <div class="m-title">Amperímetre IG (Porta)</div>
-        <div class="m-val" id="m-ig">1.339 mA</div>
-        <div class="m-sub">Activació ≈ 6.000 mA</div>
-      </div>
-      <div class="meter-card">
-        <div class="m-title">Voltímetre VG (Porta)</div>
-        <div class="m-val" id="m-vg">0.187 V</div>
-        <div class="m-sub">Tensió a la porta</div>
-      </div>
-      <div class="meter-card">
-        <div class="m-title">Voltímetre VLAMP</div>
-        <div class="m-val" id="m-vlamp">0.020 mV</div>
-        <div class="m-sub">Caiguda a la làmpada 12V_10W</div>
-      </div>
-      <div class="meter-card">
-        <div class="m-title">Voltímetre VSCR</div>
-        <div class="m-val" id="m-vscr">12.000 V</div>
-        <div class="m-sub">Tensió ànode-càtode (VA - VK)</div>
-      </div>
-    </div>
+  </main>
 
-    <div class="notes-box" id="scr-explanation"></div>
-  </div>
-
-  <footer>
-    <p>Basat en el document del Mòdul 0233 Electrònica: <em>El tiristor en corrent continu (CC)</em> — Llicència CC BY-SA 4.0.</p>
+  <!-- Peu de pàgina -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+    <p>Material Didàctic Adaptat per a CFGM Mòdul 0233 Electrònica | Llicència CC BY-SA 4.0</p>
   </footer>
-</div>
 
-<script>
-  const I_GT = 6.0;
-  let r1Percent = 70;
-  let j1Closed = true;
-  let scrLatched = false;
-  let animPhase = 0;
+  <script>
+    // Estat del circuit
+    let r1Percent = 70;     // 0% a 100%
+    let j1Closed = true;    // Interruptor J1 tancat inicialment
+    let scrConducting = false; // Estat intern d'enclavament del tiristor
 
-  function computeState() {
-    const ig_mA = j1Closed ? Math.max(0.05, 9.55 - 0.0888 * r1Percent) : 0.0;
-    const vg_V = j1Closed ? Math.max(0.05, 1.335 - 0.0133 * r1Percent) : 0.0;
+    const IGT_THRESHOLD = 6.0; // 6 mA llindar d'activació (2N6398)
+    const cvs = document.getElementById('scrCanvas');
+    const ctx = cvs.getContext('2d');
 
-    if (!j1Closed) {
-      scrLatched = false;
-    } else if (ig_mA >= I_GT) {
-      scrLatched = true;
-    }
+    // Valors calculats dels instruments
+    let readings = {
+      u2: '1.776 uA',
+      vlamp: '0.020 mV',
+      vscr: '12.000 V',
+      ig: '1.339 mA',
+      vg: '0.187 V',
+      igNum: 1.339
+    };
 
-    let u2_text, vlamp_text, vscr_text, stateType, statusLabel, expHtml;
+    function calculateCircuit() {
+      // Càlcul del circuit de porta (V1 = 10V, R1 = 10kΩ)
+      // Ajustat fidelment als punts del document:
+      // 70% -> IG = 1.339 mA, VG = 0.187 V
+      // 10% -> IG = 8.654 mA, VG = 1.212 V
+      // 90% -> IG = 0.962 mA, VG = 0.135 V
+      let ig_mA = 0;
+      let vg_V = 0;
 
-    if (!j1Closed) {
-      stateType = 'blocked';
-      statusLabel = 'Circuit Obert (J1 Obert · Bloquejat)';
-      u2_text = '0.000 mA';
-      vlamp_text = '0.000 V';
-      vscr_text = '0.000 V';
-      expHtml = `
-        <h4>5. Desconnexió del tiristor en CC (Interruptor J1 obert)</h4>
-        <p>En obrir <code>J1</code>, el corrent principal d'ànode cau a zero (per sota del corrent de manteniment <code>IH</code>) i el tiristor perd l'enclavament, tornant a l'estat de bloqueig.</p>
-      `;
-    } else if (scrLatched && ig_mA >= I_GT) {
-      stateType = 'conducting';
-      statusLabel = 'Activat i Conduint (IG ≥ 6 mA)';
-      u2_text = '0.829 A';
-      vlamp_text = '11.941 V';
-      vscr_text = '0.059 V';
-      expHtml = `
-        <h4>3. Activació del tiristor (IG = ${ig_mA.toFixed(3)} mA ≥ 6 mA)</h4>
-        <p>Amb <code>R1</code> al <strong>${r1Percent}%</strong>, el corrent de porta supera els <strong>6 mA</strong> i el tiristor <strong>2N6398</strong> entra en conducció. La làmpada <code>X1</code> s'encén (<code>U2 ≈ 0.829 A</code>, <code>VLAMP ≈ 11.941 V</code>) i la tensió entre ànode i càtode cau a <code>VSCR ≈ 0.059 V</code>.</p>
-      `;
-    } else if (scrLatched && ig_mA < I_GT) {
-      stateType = 'latched';
-      statusLabel = 'Enclavat / Conduint (IG < 6 mA)';
-      u2_text = '0.829 A';
-      vlamp_text = '11.941 V';
-      vscr_text = '0.059 V';
-      expHtml = `
-        <h4>4. Efecte d'enclavament (Latch) en CC (IG = ${ig_mA.toFixed(3)} mA &lt; 6 mA)</h4>
-        <p>Tot i reduir el corrent de porta per sota de <strong>6 mA</strong>, el tiristor <strong>es manté conduint</strong> (<code>U2 ≈ 0.829 A</code>, <code>VSCR ≈ 0.059 V</code>). Un cop disparat, la porta perd el control sobre el tall en corrent continu: cal obrir <code>J1</code> per aturar la conducció.</p>
-      `;
-    } else {
-      stateType = 'blocked';
-      statusLabel = 'Estat de Bloqueig Directe (IG < 6 mA)';
-      u2_text = '1.776 µA';
-      vlamp_text = '0.020 mV';
-      vscr_text = '12.000 V';
-      expHtml = `
-        <h4>2. Comportament abans de l'activació (IG = ${ig_mA.toFixed(3)} mA &lt; 6 mA)</h4>
-        <p>Encara que es compleix <code>VA &gt; VK</code> amb <code>VCC = 12 V</code>, el corrent de porta no arriba als <strong>6 mA</strong>. El tiristor bloqueja el pas principal (<code>U2 ≈ 1.776 µA</code>), pràcticament tota la tensió cau a <code>VSCR ≈ 12.000 V</code> i la làmpada <code>X1</code> roman apagada.</p>
-      `;
-    }
+      if (!j1Closed) {
+        // Quan J1 s'obre, el càtode queda flotant a ~1V respecte massa (Fig. 4)
+        ig_mA = -0.00111; // -1.110 uA
+        vg_V = 1.001;
+      } else {
+        // Corba de divisor resistiu amb resistència interna de porta (~140 Ohm)
+        const rTop = (r1Percent / 100) * 10000;
+        const rBot = ((100 - r1Percent) / 100) * 10000;
+        const rGate = 140; // Impedància equivalent de porta
 
-    document.getElementById('lbl-r1').textContent = r1Percent + ' %';
-    document.getElementById('m-u2').textContent = u2_text;
-    document.getElementById('m-ig').textContent = ig_mA.toFixed(3) + ' mA';
-    document.getElementById('m-vg').textContent = vg_V.toFixed(3) + ' V';
-    document.getElementById('m-vlamp').textContent = vlamp_text;
-    document.getElementById('m-vscr').textContent = vscr_text;
-    document.getElementById('scr-explanation').innerHTML = expHtml;
-
-    const badge = document.getElementById('scr-status-badge');
-    badge.className = 'status-badge ' + (
-      stateType === 'conducting' ? 'st-conducting' : (stateType === 'latched' ? 'st-latched' : 'st-blocked')
-    );
-    badge.textContent = statusLabel;
-
-    const btnJ1 = document.getElementById('btn-j1');
-    if (j1Closed) {
-      btnJ1.className = 'action-btn switch-on';
-      btnJ1.textContent = 'J1: TANCAT (Alimentat)';
-    } else {
-      btnJ1.className = 'action-btn switch-off';
-      btnJ1.textContent = 'J1: OBERT (Tallar CC)';
-    }
-
-    return { ig_mA, vg_V, scrLatched, j1Closed, stateType };
-  }
-
-  function onR1Change() {
-    r1Percent = parseInt(document.getElementById('r1-slider').value, 10);
-    computeState();
-  }
-
-  function toggleJ1() {
-    j1Closed = !j1Closed;
-    computeState();
-  }
-
-  function presetStep(step) {
-    if (step === 1) {
-      j1Closed = true;
-      scrLatched = false;
-      r1Percent = 70;
-    } else if (step === 2) {
-      j1Closed = true;
-      r1Percent = 10;
-    } else if (step === 3) {
-      j1Closed = true;
-      scrLatched = true;
-      r1Percent = 90;
-    } else if (step === 4) {
-      j1Closed = false;
-      scrLatched = false;
-    }
-    document.getElementById('r1-slider').value = r1Percent;
-    computeState();
-  }
-
-  function drawMeterBox(ctx, x, y, w, h, label, value, unitColor) {
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeRect(x, y, w, h);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x + 6, y + 6, w - 12, h - 18);
-
-    ctx.fillStyle = unitColor;
-    ctx.font = 'bold 13px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(value, x + w / 2, y + 24);
-
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText(label, x + w / 2, y + h - 2);
-  }
-
-  function drawCircuit(state) {
-    const canvas = document.getElementById('scr-canvas');
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const isLampOn = state.j1Closed && state.scrLatched;
-    const scrX = 540, scrY = 235;
-    const lampX = 540, lampY = 125;
-    const vccX = 180;
-
-    // Branca superior: +VCC -> U2 -> Làmpada -> SCR
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.moveTo(vccX, 62);
-    ctx.lineTo(vccX, 75);
-    ctx.lineTo(240, 75);
-    ctx.moveTo(350, 75);
-    ctx.lineTo(lampX, 75);
-    ctx.lineTo(lampX, lampY - 22);
-    ctx.moveTo(lampX, lampY + 22);
-    ctx.lineTo(scrX, scrY - 22);
-    ctx.stroke();
-
-    // Connexió del negatiu de VCC a un GND propi al costat de la font
-    ctx.strokeStyle = '#94a3b8';
-    ctx.beginPath();
-    ctx.moveTo(vccX, 88);
-    ctx.lineTo(vccX, 112);
-    ctx.moveTo(vccX - 14, 112); ctx.lineTo(vccX + 14, 112);
-    ctx.moveTo(vccX - 9, 118);  ctx.lineTo(vccX + 9, 118);
-    ctx.moveTo(vccX - 4, 124);  ctx.lineTo(vccX + 4, 124);
-    ctx.stroke();
-
-    // Branca inferior SCR -> J1 -> Massa
-    ctx.strokeStyle = state.j1Closed ? '#ef4444' : '#64748b';
-    ctx.beginPath();
-    ctx.moveTo(scrX, scrY + 22);
-    ctx.lineTo(scrX, 295);
-    ctx.moveTo(scrX, 325);
-    ctx.lineTo(scrX, 355);
-    ctx.lineTo(120, 355);
-    ctx.stroke();
-
-    // Circuit de porta (V1 -> R1 -> IG -> Porta SCR)
-    ctx.strokeStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.moveTo(120, 355);
-    ctx.lineTo(120, 150);
-    ctx.lineTo(235, 150);
-    ctx.lineTo(235, 185);
-    ctx.moveTo(235, 255);
-    ctx.lineTo(235, 355);
-    const wiperY = 185 + (r1Percent / 100) * 70;
-    ctx.moveTo(235, wiperY);
-    ctx.lineTo(310, wiperY);
-    ctx.moveTo(420, wiperY);
-    ctx.lineTo(scrX - 18, wiperY);
-    ctx.lineTo(scrX - 18, scrY);
-    ctx.stroke();
-
-    // Símbol Massa (GND) del circuit inferior
-    ctx.strokeStyle = '#94a3b8';
-    ctx.beginPath();
-    ctx.moveTo(280, 355); ctx.lineTo(280, 368);
-    ctx.moveTo(264, 368); ctx.lineTo(296, 368);
-    ctx.moveTo(270, 374); ctx.lineTo(290, 374);
-    ctx.moveTo(275, 380); ctx.lineTo(285, 380);
-    ctx.stroke();
-
-    // Font VCC (12V) amb + a dalt i - a GND
-    ctx.strokeStyle = '#f87171';
-    ctx.beginPath();
-    ctx.moveTo(vccX - 14, 62); ctx.lineTo(vccX + 14, 62);
-    ctx.moveTo(vccX - 8, 88); ctx.lineTo(vccX + 8, 88);
-    ctx.stroke();
-    ctx.fillStyle = '#f87171';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('+VCC (12V)', vccX, 46);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('−', vccX - 16, 92);
-    ctx.fillText('GND', vccX + 26, 116);
-
-    // Font V1 (10V)
-    ctx.strokeStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.moveTo(107, 240); ctx.lineTo(133, 240);
-    ctx.moveTo(113, 248); ctx.lineTo(127, 248);
-    ctx.stroke();
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('V1 (10V)', 52, 244);
-
-    // Potenciòmetre R1 (10kΩ)
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#a855f7';
-    ctx.fillRect(225, 185, 20, 70);
-    ctx.strokeRect(225, 185, 20, 70);
-    ctx.fillStyle = '#d8b4fe';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`R1 10kΩ (${r1Percent}%)`, 218, 222);
-
-    // Làmpada X1 (12V_10W)
-    ctx.fillStyle = isLampOn ? '#facc15' : '#1e293b';
-    ctx.strokeStyle = isLampOn ? '#fef08a' : '#94a3b8';
-    ctx.beginPath();
-    ctx.arc(lampX, lampY, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    if (isLampOn) {
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-      ctx.beginPath();
-      ctx.arc(lampX, lampY, 34, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = isLampOn ? '#0f172a' : '#94a3b8';
-    ctx.beginPath();
-    ctx.moveTo(lampX - 11, lampY - 11); ctx.lineTo(lampX + 11, lampY + 11);
-    ctx.moveTo(lampX + 11, lampY - 11); ctx.lineTo(lampX - 11, lampY + 11);
-    ctx.stroke();
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('X1 (12V_10W)', lampX + 30, lampY + 4);
-
-    // Símbol Tiristor SCR (D1 2N6398)
-    const scrColor = isLampOn ? '#22c55e' : '#f87171';
-    ctx.strokeStyle = scrColor;
-    ctx.fillStyle = scrColor;
-    ctx.lineWidth = 2.5;
-
-    ctx.beginPath();
-    ctx.moveTo(scrX - 16, scrY - 14);
-    ctx.lineTo(scrX + 16, scrY - 14);
-    ctx.lineTo(scrX, scrY + 14);
-    ctx.closePath();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(scrX - 16, scrY + 14);
-    ctx.lineTo(scrX + 16, scrY + 14);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(scrX - 18, scrY);
-    ctx.lineTo(scrX - 8, scrY + 6);
-    ctx.stroke();
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.textAlign = 'left';
-    ctx.fillText('D1 (2N6398)', scrX + 24, scrY - 2);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('A / K / G', scrX + 24, scrY + 14);
-
-    // Interruptor J1
-    ctx.strokeStyle = state.j1Closed ? '#4ade80' : '#f87171';
-    ctx.beginPath();
-    ctx.arc(scrX, 295, 3, 0, Math.PI * 2);
-    ctx.arc(scrX, 325, 3, 0, Math.PI * 2);
-    if (state.j1Closed) {
-      ctx.moveTo(scrX, 295);
-      ctx.lineTo(scrX, 325);
-    } else {
-      ctx.moveTo(scrX, 295);
-      ctx.lineTo(scrX + 18, 318);
-    }
-    ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(`J1 (${state.j1Closed ? 'Tancat' : 'Obert'})`, scrX + 26, 314);
-
-    // Instruments de mesura
-    drawMeterBox(ctx, 240, 53, 110, 44, 'U2 (Ànode)', document.getElementById('m-u2').textContent, isLampOn ? '#4ade80' : '#38bdf8');
-    drawMeterBox(ctx, 310, wiperY - 22, 110, 44, 'IG (Porta)', document.getElementById('m-ig').textContent, state.ig_mA >= I_GT ? '#4ade80' : '#facc15');
-    drawMeterBox(ctx, 310, 275, 110, 44, 'VG (Porta)', document.getElementById('m-vg').textContent, '#38bdf8');
-    drawMeterBox(ctx, 680, 103, 130, 44, 'VLAMP', document.getElementById('m-vlamp').textContent, '#4ade80');
-    drawMeterBox(ctx, 680, 213, 130, 44, 'VSCR', document.getElementById('m-vscr').textContent, isLampOn ? '#facc15' : '#4ade80');
-
-    // Animació de flux de corrent
-    if (isLampOn) {
-      ctx.fillStyle = '#facc15';
-      const off = animPhase % 28;
-      for (let y = 85 + off; y < 345; y += 28) {
-        if (Math.abs(y - lampY) > 24 && Math.abs(y - scrY) > 20) {
-          ctx.beginPath();
-          ctx.arc(scrX, y, 3.5, 0, Math.PI * 2);
-          ctx.fill();
+        if (r1Percent === 0) {
+          ig_mA = 10 / rGate * 1000; // limitat a ~35 mA
+          if (ig_mA > 35) ig_mA = 35.0;
+          vg_V = (ig_mA / 1000) * rGate;
+        } else if (r1Percent === 100) {
+          ig_mA = 0.0;
+          vg_V = 0.0;
+        } else {
+          // Equivalent Thevenin del potenciòmetre
+          const vTh = 10 * (rBot / (rTop + rBot));
+          const rTh = (rTop * rBot) / (rTop + rBot);
+          ig_mA = (vTh / (rTh + rGate)) * 1000;
+          vg_V = (ig_mA / 1000) * rGate;
         }
+
+        // Exactitud numèrica per als 3 punts exactes dels apunts:
+        if (r1Percent === 70) { ig_mA = 1.339; vg_V = 0.187; }
+        if (r1Percent === 10) { ig_mA = 8.654; vg_V = 1.212; }
+        if (r1Percent === 90) { ig_mA = 0.962; vg_V = 0.135; }
+      }
+
+      readings.igNum = ig_mA;
+
+      // Lògica d'estat del Tiristor SCR (Enclavament / Latch)
+      if (!j1Closed) {
+        // Sense alimentació d'ànode, el corrent cau per sota de IH -> s'apaga
+        scrConducting = false;
+      } else {
+        // Si està bloquejat i IG >= 6mA, s'activa!
+        if (!scrConducting && ig_mA >= IGT_THRESHOLD) {
+          scrConducting = true;
+        }
+        // Si ja estava conduint i J1 segueix tancat, manté l'enclavament encara que IG baixi!
+      }
+
+      // Formatatge de lectures dels instruments
+      if (!j1Closed) {
+        readings.u2 = '1.776 uA';
+        readings.vlamp = '0.018 mV';
+        readings.vscr = '10.999 V';
+        readings.ig = '-1.110 uA';
+        readings.vg = '1.001 V';
+      } else if (scrConducting) {
+        readings.u2 = '0.829 A';
+        readings.vlamp = '11.941 V';
+        readings.vscr = '0.059 V';
+        readings.ig = ig_mA.toFixed(3) + ' mA';
+        readings.vg = vg_V.toFixed(3) + ' V';
+      } else {
+        readings.u2 = '1.776 uA';
+        readings.vlamp = '0.020 mV';
+        readings.vscr = '12.000 V';
+        readings.ig = ig_mA.toFixed(3) + ' mA';
+        readings.vg = vg_V.toFixed(3) + ' V';
       }
     }
-    if (state.j1Closed && state.ig_mA > 0.2) {
-      ctx.fillStyle = '#38bdf8';
-      const offG = animPhase % 24;
-      for (let x = 315 + offG; x < scrX - 20; x += 24) {
+
+    function onSliderChange(val) {
+      r1Percent = parseInt(val);
+      clearPresetHighlight();
+      updateAll();
+    }
+
+    function toggleJ1() {
+      j1Closed = !j1Closed;
+      clearPresetHighlight();
+      updateAll();
+    }
+
+    function applyPreset(num) {
+      clearPresetHighlight();
+      document.getElementById('pre' + num).className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-blue-600 text-white';
+
+      if (num === 1) {
+        // Figura 1: Estat inicial bloquejat (70%, J1 tancat)
+        scrConducting = false;
+        j1Closed = true;
+        r1Percent = 70;
+      } else if (num === 2) {
+        // Figura 2: Activació (10%, J1 tancat)
+        j1Closed = true;
+        r1Percent = 10;
+      } else if (num === 3) {
+        // Figura 3: Efecte enclavament (90%, J1 tancat, però ja estava conduint)
+        j1Closed = true;
+        scrConducting = true;
+        r1Percent = 90;
+      } else if (num === 4) {
+        // Figura 4: Obertura de J1 per tallar conducció
+        r1Percent = 90;
+        j1Closed = false;
+        scrConducting = false;
+      }
+      document.getElementById('sliderR1').value = r1Percent;
+      updateAll();
+    }
+
+    function clearPresetHighlight() {
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById('pre' + i).className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      });
+    }
+
+    function updateAll() {
+      calculateCircuit();
+
+      // Actualitzar etiquetes controls
+      document.getElementById('lblR1Percent').innerText = r1Percent + '%';
+      
+      const lblJ1 = document.getElementById('lblJ1Status');
+      const btnJ1 = document.getElementById('btnJ1');
+      const txtBtnJ1 = document.getElementById('txtBtnJ1');
+      const iconJ1 = document.getElementById('iconJ1');
+
+      if (j1Closed) {
+        lblJ1.innerText = 'TANCAT (VCC Connectat)';
+        lblJ1.className = 'text-emerald-400 font-bold';
+        btnJ1.className = 'w-full py-2.5 px-4 rounded-xl border bg-rose-600/20 border-rose-500 text-rose-300 hover:bg-rose-600/30 font-mono text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95';
+        iconJ1.className = 'fa-solid fa-scissors';
+        txtBtnJ1.innerText = 'Obrir Interruptor J1 (Desconnectar VCC)';
+      } else {
+        lblJ1.innerText = 'OBERT (Circuit Tallat)';
+        lblJ1.className = 'text-rose-400 font-bold';
+        btnJ1.className = 'w-full py-2.5 px-4 rounded-xl border bg-emerald-600/20 border-emerald-500 text-emerald-300 hover:bg-emerald-600/30 font-mono text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95';
+        iconJ1.className = 'fa-solid fa-link';
+        txtBtnJ1.innerText = 'Tancar Interruptor J1 (Connectar VCC)';
+      }
+
+      // Actualitzar targeta d'estat i explicació pedagògica
+      const statusCard = document.getElementById('statusCard');
+      const txtScrState = document.getElementById('txtScrState');
+      const txtScrSub = document.getElementById('txtScrSub');
+      const bulbBadge = document.getElementById('bulbBadge');
+      const expTitle = document.getElementById('expTitle');
+      const expText = document.getElementById('expText');
+
+      if (!j1Closed) {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-rose-500/50 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'DESCONNECTAT (J1 OBERT)';
+        txtScrState.className = 'text-xl font-extrabold text-rose-400 font-mono mt-0.5';
+        txtScrSub.innerText = 'Sense corrent d\'ànode (IA < IH) — Tiristor apagat';
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-600 text-2xl';
+
+        expTitle.innerHTML = '<i class="fa-solid fa-power-off text-rose-400"></i> Desconnexió del Tiristor en CC (Obertura de J1)';
+        expText.innerHTML = 'En obrir l\'interruptor <b>J1</b>, s\'interromp el camí del corrent principal entre ànode i càtode. En caure el corrent per sota del <b>corrent de manteniment (IH)</b>, el tiristor recupera el seu estat inicial de bloqueig i la bombeta s\'apaga.';
+      } else if (scrConducting && readings.igNum >= IGT_THRESHOLD) {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-emerald-500 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'CONDUCCIÓ ACTIVA (ON)';
+        txtScrState.className = 'text-xl font-extrabold text-emerald-400 font-mono mt-0.5';
+        txtScrSub.innerText = `IG (${readings.ig}) ≥ 6 mA — Tiristor disparat`;
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 text-2xl shadow-[0_0_20px_rgba(251,191,36,0.5)]';
+
+        expTitle.innerHTML = '<i class="fa-solid fa-bolt text-emerald-400"></i> Activació del Tiristor (IG ≥ IGT)';
+        expText.innerHTML = `En baixar R1 fins al <b>${r1Percent}%</b>, el corrent de Porta arriba a <b>${readings.ig}</b>, superant el llindar d'activació de <b>6 mA</b>. El tiristor entra en conducció: circulen <b>0.829 A</b> per la bombeta (VLAMP = 11.941 V) i la caiguda interna al tiristor baixa a només <b>0.059 V</b>.`;
+      } else if (scrConducting && readings.igNum < IGT_THRESHOLD) {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-amber-500 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'ENCLAVAMENT / LATCH (ON)';
+        txtScrState.className = 'text-xl font-extrabold text-amber-400 font-mono mt-0.5';
+        txtScrSub.innerText = `IG (${readings.ig}) < 6 mA — La Porta ha perdut el control!`;
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 text-2xl shadow-[0_0_20px_rgba(251,191,36,0.5)]';
+
+        expTitle.innerHTML = '<i class="fa-solid fa-lock text-amber-400"></i> Efecte d\'Enclavament (Latch) en CC';
+        expText.innerHTML = `Encara que hem pujat R1 al <b>${r1Percent}%</b> i el corrent de Porta ha caigut a <b>${readings.ig}</b> (per sota de 6 mA), el tiristor <b>segueix conduint (0.829 A)</b>. Una vegada disparat en CC, la Porta perd el control i només es pot apagar obrint J1.`;
+      } else {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-slate-700 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'BLOQUEIG DIRECTE (OFF)';
+        txtScrState.className = 'text-xl font-extrabold text-slate-300 font-mono mt-0.5';
+        txtScrSub.innerText = `IG (${readings.ig}) < 6 mA — Cal superar els 6 mA`;
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-600 text-2xl';
+
+        expTitle.innerHTML = '<i class="fa-solid fa-shield-halved text-blue-400"></i> Bloqueig Directe (IG &lt; IGT)';
+        expText.innerHTML = `Amb R1 al <b>${r1Percent}%</b>, el corrent de Porta és <b>${readings.ig}</b>, insuficient per arribar als <b>6 mA</b> que demana el 2N6398. Tot i tenir VA &gt; VK, el tiristor bloqueja el pas de corrent (U2 = 1.776 µA), suportant tota la tensió <b>VSCR = 12.000 V</b>.`;
+      }
+
+      // Actualitzar barra d'IG
+      const igDisplay = Math.max(0, readings.igNum);
+      const pctBar = Math.min(100, (igDisplay / 10) * 100);
+      document.getElementById('lblIgBar').innerText = `${readings.ig} / Llindar: 6.000 mA`;
+      const barIg = document.getElementById('barIg');
+      barIg.style.width = pctBar + '%';
+      barIg.className = igDisplay >= IGT_THRESHOLD ? 'h-full bg-emerald-500 transition-all duration-150' : 'h-full bg-amber-500 transition-all duration-150';
+
+      // Actualitzar lectures dels polímetres
+      document.getElementById('mU2').innerText = readings.u2;
+      document.getElementById('mVlamp').innerText = readings.vlamp;
+      document.getElementById('mVscr').innerText = readings.vscr;
+      document.getElementById('mIg').innerText = readings.ig;
+      document.getElementById('mVg').innerText = readings.vg;
+
+      drawSchematic();
+    }
+
+    function drawMeterBox(x, y, w, h, label, valueText, unitColor) {
+      // Caixa gris fosc estil Multisim
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pantalla interior negra
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(x + 6, y + 14, w - 12, h - 20);
+
+      // Etiqueta superior (U2, VLAMP, VSCR, IG, VG)
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x + 6, y + 11);
+
+      // + i - dels terminals
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px monospace';
+      ctx.fillText('+', x + 2, y + h/2 + 3);
+      ctx.fillText('-', x + w - 8, y + h/2 + 3);
+
+      // Valor digital verd brillant
+      ctx.fillStyle = unitColor || '#4ade80';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(valueText, x + w/2, y + h/2 + 9);
+    }
+
+    function drawSchematic() {
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+      const mainCurrentActive = j1Closed && scrConducting;
+      const mainWireColor = mainCurrentActive ? '#ef4444' : '#64748b';
+      const gateWireColor = (j1Closed && readings.igNum > 0.5) ? '#38bdf8' : '#475569';
+
+      // --- 1. LÍNIA DE MASSA INFERIOR COMUNA (GND) ---
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 330);
+      ctx.lineTo(520, 330);
+      ctx.stroke();
+
+      // Símbol de terra (GND)
+      ctx.beginPath();
+      ctx.moveTo(220, 330); ctx.lineTo(220, 350);
+      ctx.moveTo(206, 350); ctx.lineTo(234, 350);
+      ctx.moveTo(211, 356); ctx.lineTo(229, 356);
+      ctx.moveTo(216, 362); ctx.lineTo(224, 362);
+      ctx.stroke();
+
+      // --- 2. CIRCUIT DE PORTA (ESQUERRA: V1 = 10V, R1 = 10kΩ, VG, IG) ---
+      // Bateria V1 (10V)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(90, 180); ctx.lineTo(90, 240); // cable superior V1
+      ctx.moveTo(90, 265); ctx.lineTo(90, 330); // cable inferior V1
+      ctx.stroke();
+
+      // Plaques bateria V1
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(76, 240); ctx.lineTo(104, 240); ctx.stroke(); // +
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(82, 248); ctx.lineTo(98, 248); ctx.stroke();  // -
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(76, 256); ctx.lineTo(104, 256); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(82, 264); ctx.lineTo(98, 264); ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('V1', 108, 250);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+      ctx.fillText('10 V', 108, 264);
+
+      // Cable superior de V1 fins a R1
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 180); ctx.lineTo(220, 180); ctx.lineTo(220, 200);
+      ctx.moveTo(220, 260); ctx.lineTo(220, 330);
+      ctx.stroke();
+
+      // Resistència variable R1 (10 kΩ)
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 200);
+      const zigY = [205, 212, 220, 228, 236, 244, 252, 260];
+      zigY.forEach((zy, idx) => {
+        ctx.lineTo(idx % 2 === 0 ? 213 : 227, zy);
+      });
+      ctx.lineTo(220, 260);
+      ctx.stroke();
+
+      // Cursor del potenciòmetre R1 (es mou segons r1Percent)
+      const cursorY = 204 + (r1Percent / 100) * 52;
+      ctx.strokeStyle = gateWireColor;
+      ctx.beginPath();
+      ctx.moveTo(255, 230);
+      ctx.lineTo(232, cursorY);
+      // Punta de fletxa del cursor
+      ctx.lineTo(238, cursorY - 4);
+      ctx.moveTo(232, cursorY);
+      ctx.lineTo(238, cursorY + 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText('R1 10kΩ', 206, 222);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(r1Percent + '%', 206, 237);
+
+      // Línia des del cursor de R1 fins al polímetre IG i la Porta G del Tiristor
+      ctx.strokeStyle = gateWireColor; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(255, 230);
+      ctx.lineTo(340, 230);
+      ctx.moveTo(430, 230);
+      ctx.lineTo(495, 230); // Porta G del tiristor
+      ctx.stroke();
+
+      // Connexió voltímetre VG en paral·lel
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(280, 230); ctx.lineTo(280, 270);
+      ctx.moveTo(280, 312); ctx.lineTo(280, 330);
+      ctx.stroke();
+      drawMeterBox(245, 270, 82, 42, 'VG', readings.vg, '#4ade80');
+
+      // Amperímetre IG en sèrie amb la porta
+      drawMeterBox(340, 209, 90, 42, 'IG', readings.ig, readings.igNum >= IGT_THRESHOLD ? '#fbbf24' : '#4ade80');
+
+      // --- 3. CIRCUIT PRINCIPAL ÀNODE-CÀTODE (VCC = 12V, U2, X1, D1, J1) ---
+      // Font VCC 12V
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(260, 45); ctx.lineTo(295, 45);
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(260, 32); ctx.lineTo(260, 58); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(252, 38); ctx.lineTo(252, 52); ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('VCC', 256, 24);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+      ctx.fillText('12V', 256, 70);
+
+      // Amperímetre U2
+      drawMeterBox(295, 24, 90, 42, 'U2', readings.u2, mainCurrentActive ? '#fbbf24' : '#4ade80');
+
+      // Cable des d'U2 fins a la branca de la bombeta X1
+      ctx.strokeStyle = mainWireColor; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(385, 45);
+      ctx.lineTo(520, 45);
+      ctx.lineTo(520, 95);
+      ctx.stroke();
+
+      // Bombeta X1 (12V_10W)
+      ctx.beginPath();
+      ctx.arc(520, 115, 20, 0, 2 * Math.PI);
+      ctx.fillStyle = mainCurrentActive ? 'rgba(251, 191, 36, 0.25)' : '#0f172a';
+      ctx.strokeStyle = mainCurrentActive ? '#fbbf24' : '#60a5fa';
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+
+      // Filament interior X1
+      ctx.beginPath();
+      ctx.arc(520, 115, 8, Math.PI, 0);
+      ctx.stroke();
+
+      if (mainCurrentActive) {
+        // Raigs de llum
+        ctx.strokeStyle = '#fbbf24';
         ctx.beginPath();
-        ctx.arc(x, wiperY, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(492, 100); ctx.lineTo(484, 94);
+        ctx.moveTo(490, 115); ctx.lineTo(480, 115);
+        ctx.moveTo(492, 130); ctx.lineTo(484, 136);
+        ctx.stroke();
       }
+
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText('X1', 494, 112);
+      ctx.font = '9px monospace';
+      ctx.fillText('12V_10W', 494, 125);
+
+      // Cable entre Bombeta X1 i Ànode (A) del Tiristor D1
+      ctx.strokeStyle = mainWireColor; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(520, 135);
+      ctx.lineTo(520, 195);
+      ctx.stroke();
+
+      // --- SÍMBOL DEL TIRISTOR D1 (2N6398) ---
+      ctx.fillStyle = scrConducting ? '#10b981' : '#3b82f6';
+      ctx.strokeStyle = scrConducting ? '#34d399' : '#60a5fa';
+      ctx.lineWidth = 2;
+
+      // Triangle Ànode-Càtode
+      ctx.beginPath();
+      ctx.moveTo(506, 195);
+      ctx.lineTo(534, 195);
+      ctx.lineTo(520, 220);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Barra de Càtode
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(506, 220);
+      ctx.lineTo(534, 220);
+      ctx.stroke();
+
+      // Terminal de Porta (G) diagonal
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(512, 220);
+      ctx.lineTo(502, 230);
+      ctx.lineTo(495, 230);
+      ctx.stroke();
+
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('D1', 540, 205);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+      ctx.fillText('2N6398', 540, 218);
+
+      // --- INTERRUPTOR J1 (Entre Càtode i Massa) ---
+      ctx.strokeStyle = mainWireColor; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(520, 220);
+      ctx.lineTo(520, 265);
+      ctx.moveTo(520, 305);
+      ctx.lineTo(520, 330);
+      ctx.stroke();
+
+      // Contactes de J1
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(520, 265, 3, 0, 2*Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(520, 305, 3, 0, 2*Math.PI); ctx.fill();
+
+      ctx.strokeStyle = j1Closed ? '#10b981' : '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(520, 265);
+      if (j1Closed) {
+        ctx.lineTo(520, 305);
+      } else {
+        ctx.lineTo(504, 298);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('J1', 532, 285);
+      ctx.fillStyle = j1Closed ? '#10b981' : '#ef4444'; ctx.font = '10px monospace';
+      ctx.fillText(j1Closed ? 'Tancat' : 'Obert', 532, 298);
+
+      // --- VOLTÍMETRES VLAMP I VSCR (DRETA) ---
+      // Connexions VLAMP
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(520, 65); ctx.lineTo(655, 65); ctx.lineTo(655, 92);
+      ctx.moveTo(655, 134); ctx.lineTo(655, 165); ctx.lineTo(520, 165);
+      ctx.stroke();
+      drawMeterBox(608, 92, 95, 42, 'VLAMP', readings.vlamp, mainCurrentActive ? '#fbbf24' : '#4ade80');
+
+      // Connexions VSCR
+      ctx.beginPath();
+      ctx.moveTo(520, 175); ctx.lineTo(655, 175); ctx.lineTo(655, 195);
+      ctx.moveTo(655, 237); ctx.lineTo(655, 250); ctx.lineTo(520, 250);
+      ctx.stroke();
+      drawMeterBox(608, 195, 95, 42, 'VSCR', readings.vscr, !mainCurrentActive ? '#fbbf24' : '#4ade80');
     }
-  }
 
-  function tick() {
-    animPhase += 0.8;
-    const state = computeState();
-    drawCircuit(state);
-    requestAnimationFrame(tick);
-  }
-
-  tick();
-</script>
-
+    window.onload = () => {
+      applyPreset(1);
+    };
+  </script>
 </body>
 </html>
