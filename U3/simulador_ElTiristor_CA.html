@@ -3,742 +3,707 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador del Transistor BJT i Polarització - Mòdul 0233</title>
+  <title>Simulador del Tiristor en Corrent Altern (CA) - Mòdul 0233</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    :root {
-      --primary: #1e40af;
-      --primary-light: #3b82f6;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #cbd5e1;
-      --radius: 10px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; }
-
-    .container { max-width: 1050px; margin: 0 auto; }
-    
-    header { background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); color: white; padding: 1.5rem; border-radius: var(--radius); margin-bottom: 1.5rem; text-align: center; }
-    header h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
-    header p { opacity: 0.9; font-size: 0.95rem; }
-
-    .mode-selector { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-    .mode-btn { flex: 1; min-width: 240px; padding: 0.85rem; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); font-weight: bold; border-radius: var(--radius); cursor: pointer; text-align: center; font-size: 0.95rem; transition: all 0.2s; }
-    .mode-btn.active { background: var(--primary); color: white; }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    h2 { color: var(--primary); font-size: 1.25rem; margin-bottom: 1rem; border-bottom: 2px solid var(--bg); padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-
-    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
-    .control-group { display: flex; flex-direction: column; gap: 0.3rem; background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .control-group label { font-size: 0.82rem; font-weight: 700; color: #334155; display: flex; justify-content: space-between; }
-    .control-group input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
-    .control-group input[type="number"] { padding: 0.4rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
-
-    .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .canvas-container { position: relative; background: #0f172a; border-radius: 8px; overflow: hidden; text-align: center; border: 1px solid #1e293b; }
-    canvas { display: block; width: 100%; height: auto; }
-
-    /* Etiqueta de Zona de Funcionament */
-    .zone-badge { padding: 0.35rem 0.9rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .zone-cutoff { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .zone-active { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .zone-sat { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-
-    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-top: 1.2rem; }
-    .readout-card { background: #f1f5f9; padding: 0.8rem; border-radius: 8px; border-left: 4px solid var(--primary-light); }
-    .readout-card .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
-    .readout-card .value { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 0.15rem; }
-
-    .math-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #3b82f6; padding: 1rem 1.2rem; border-radius: 8px; margin-top: 1.2rem; font-size: 0.92rem; }
-    .math-box h4 { color: var(--primary); margin-bottom: 0.4rem; }
-    .math-box code { background: #e2e8f0; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: monospace; font-weight: 600; color: #0f172a; }
-
-    footer { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; user-select: none; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    canvas { display: block; background-color: #020617; }
   </style>
 </head>
-<body>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
 
-<div class="container">
-  <header>
-    <h1>Simulador Interactiu: El Transistor BJT (NPN)</h1>
-    <p>Mòdul 0233 Electrònica — Zones de funcionament, polarització i recta de càrrega</p>
+  <!-- Capçalera -->
+  <header class="bg-slate-800/90 backdrop-blur border-b border-slate-700 p-4 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-600/30">
+          <i class="fa-solid fa-wave-square text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-indigo-400">El Tiristor (SCR) en Corrent Altern (CA)</h1>
+          <p class="text-xs text-slate-400">EE10 Instal·lacions Elèctriques i Automàtiques | Mòdul 0233 (Pablo García Mangas)</p>
+        </div>
+      </div>
+
+      <!-- Botons ràpids dels apunts -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-700">
+        <span class="text-xs text-slate-400 font-mono px-2">Casos Apunts:</span>
+        <button onclick="applyPreset(1)" id="pre1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white">Fig.1-2: Bloquejat (50%)</button>
+        <button onclick="applyPreset(2)" id="pre2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Fig.3-4: Rectificació Mitja Ona (25%)</button>
+      </div>
+    </div>
   </header>
 
-  <div class="mode-selector">
-    <button class="mode-btn active" id="btn-fixed" onclick="setMode('fixed')">1. Zones de Funcionament (Tall / Activa / Saturació)</button>
-    <button class="mode-btn" id="btn-univ" onclick="setMode('univ')">2. Polarització Universal i Recta de Càrrega (Punt Q)</button>
-  </div>
+  <!-- Contingut Principal -->
+  <main class="max-w-7xl mx-auto w-full p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
 
-  <!-- =========================================================
-       MODE 1: POLARITZACIÓ FIXA (ZONES DE FUNCIONAMENT)
-       ========================================================= -->
-  <div id="section-fixed" class="card">
-    <h2>
-      <span>Circuit en Emissor Comú (EC) — Control per Base</span>
-      <span id="fixed-zone-badge" class="zone-badge zone-active">Zona Activa</span>
-    </h2>
+    <!-- Columna Esquerra: Controls, Estat i Anàlisi dels 4 Instants -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
 
-    <div class="controls-grid">
-      <div class="control-group">
-        <label for="f-vbb">Tensió Base (VBB): <span id="lbl-f-vbb">3.0 V</span></label>
-        <input type="range" id="f-vbb" min="0" max="12" step="0.1" value="3.0" oninput="updateFixed()">
+      <!-- Estat del Circuit -->
+      <div id="statusCard" class="bg-slate-800 rounded-2xl p-4 border-2 border-slate-700 shadow-xl flex items-center justify-between transition-colors duration-300">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Règim de Funcionament D1 (2N6398):</div>
+          <div id="txtScrState" class="text-lg font-extrabold text-slate-300 font-mono mt-0.5">TIRISTOR BLOQUEJAT (TALL)</div>
+          <div id="txtScrSub" class="text-xs text-slate-400 mt-1">IG = 4.159 mA &lt; IGT (5 mA) — Bombeta apagada</div>
+        </div>
+        <div id="bulbBadge" class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-600 text-2xl transition-all duration-300">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
       </div>
-      <div class="control-group">
-        <label for="f-rb">Resistència Base (RB): <span id="lbl-f-rb">47 kΩ</span></label>
-        <input type="range" id="f-rb" min="5" max="100" step="1" value="47" oninput="updateFixed()">
+
+      <!-- Control del Potenciòmetre R1 i Oscil·loscopi -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col gap-4">
+        <h2 class="text-sm font-semibold text-indigo-400 border-b border-slate-700 pb-2 flex items-center justify-between">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-sliders"></i> Regulació de Porta i Oscilloscopi</span>
+          <span class="text-xs font-mono text-amber-400">IGT ≈ 5.00 mA | Tecla: A</span>
+        </h2>
+
+        <!-- Potenciòmetre R1 -->
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-center text-xs font-mono mb-2">
+            <span class="text-slate-300 font-bold">Potenciòmetre R1 (5 kΩ) [Key=A]:</span>
+            <span id="lblR1Percent" class="px-2 py-0.5 rounded bg-indigo-600/20 border border-indigo-500/50 text-indigo-300 font-bold">50%</span>
+          </div>
+          <input type="range" id="sliderR1" min="0" max="100" value="50" step="1" oninput="onSliderChange(this.value)" class="w-full accent-indigo-500 cursor-pointer">
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+            <span>0% (Màx. IG)</span>
+            <span>50% (4.159 mA)</span>
+            <span>100% (Mín. IG)</span>
+          </div>
+        </div>
+
+        <!-- Barra de progrés IG -->
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+          <div class="flex justify-between text-[11px] font-mono mb-1">
+            <span class="text-slate-400">Corrent de Porta (U2 / IG):</span>
+            <span id="lblIgBar" class="text-amber-400 font-bold">4.159 mA / Llindar: 5.000 mA</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="barIg" class="h-full bg-amber-500 transition-all duration-150" style="width: 41%;"></div>
+          </div>
+        </div>
       </div>
-      <div class="control-group">
-        <label for="f-vcc">Alimentació (VCC): <span id="lbl-f-vcc">12 V</span></label>
-        <input type="range" id="f-vcc" min="5" max="24" step="1" value="12" oninput="updateFixed()">
+
+      <!-- Explicació dels 4 Instants de l'Oscil·loscopi -->
+      <div class="bg-slate-800/90 rounded-2xl p-4 border border-indigo-500/40 shadow-xl flex-1 flex flex-col gap-3">
+        <h3 id="expTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i> Anàlisi del Senyal a l'Oscilloscopi (XSC1)
+        </h3>
+        <p id="expText" class="text-xs text-slate-300 leading-relaxed">
+          Amb <b>R1 al 50%</b>, el corrent de porta és <b>IG = 4.159 mA</b> (inferior als 5 mA mínims d'excitació). El tiristor resta bloquejat durant tot el cicle i el senyal blau (<b>VAK</b>) coincideix amb el vermell (<b>V1</b>).
+        </p>
+
+        <!-- Llegenda interactiva dels 4 instants (Figura 4) -->
+        <div id="momentsBox" class="grid grid-cols-1 gap-1.5 text-[11px] border-t border-slate-700 pt-2.5">
+          <div class="flex items-start gap-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-bold">1</span>
+            <span class="text-slate-300"><b>Pas de conducció a tall:</b> En creuar per zero cap a negatiu (VA &lt; VK), el tiristor es desconnecta automàticament.</span>
+          </div>
+          <div class="flex items-start gap-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-bold">2</span>
+            <span class="text-slate-300"><b>Semiperíode negatiu:</b> Polarització inversa (VA &lt; VK). No condueix mai i suporta tota la tensió negativa.</span>
+          </div>
+          <div class="flex items-start gap-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-bold">3</span>
+            <span class="text-slate-300"><b>Disparament inici semiperíode positiu:</b> Quan V1 &gt; 0 i IG ≥ 5 mA, s'activa i VAK (blau) cau a 0 V.</span>
+          </div>
+          <div class="flex items-start gap-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-bold">4</span>
+            <span class="text-slate-300"><b>Conducció semiperíode positiu:</b> Alimenta la bombeta fins al següent pas per zero (rectificació de mitja ona).</span>
+          </div>
+        </div>
       </div>
-      <div class="control-group">
-        <label for="f-rc">Resistència Col·lector (RC): <span id="lbl-f-rc">1.0 kΩ</span></label>
-        <input type="range" id="f-rc" min="0.2" max="5.0" step="0.1" value="1.0" oninput="updateFixed()">
-      </div>
-      <div class="control-group">
-        <label for="f-beta">Guany (β / hFE): <span id="lbl-f-beta">120</span></label>
-        <input type="range" id="f-beta" min="50" max="300" step="10" value="120" oninput="updateFixed()">
-      </div>
+
     </div>
 
-    <div class="canvas-container">
-      <canvas id="canvas-fixed" width="900" height="310"></canvas>
+    <!-- Columna Dreta: Esquema Elèctric + Oscil·loscopi XSC1 -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Canvas del Circuit -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col">
+        <div class="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-indigo-400"></i> Circuit de Control en CA (Multisim)
+          </h2>
+          <span class="text-xs font-mono text-slate-400">V1 = 120 Vrms 60Hz | V2 = 12 V | X1 = 120V_100W</span>
+        </div>
+
+        <div class="bg-slate-950 rounded-xl p-2 border border-slate-800 flex justify-center items-center">
+          <canvas id="acCircuitCanvas" width="720" height="310" class="w-full h-auto"></canvas>
+        </div>
+
+        <!-- Lectures dels 3 Instruments del circuit -->
+        <div class="grid grid-cols-3 gap-2.5 font-mono mt-3">
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">U2 (Corrent Porta CC)</div>
+            <div id="mU2" class="text-sm font-bold text-purple-400 mt-0.5">4.159 mA</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">U1 (Tensió Bombeta CA)</div>
+            <div id="mU1" class="text-sm font-bold text-sky-400 mt-0.5">22.578 Vrms</div>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">U3 (Corrent Ànode CA)</div>
+            <div id="mU3" class="text-sm font-bold text-emerald-400 mt-0.5">0.157 Arms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oscilloscopi XSC1 (2 Canals) -->
+      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex flex-col">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-2 mb-2 gap-2">
+          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-tv text-emerald-400"></i> Oscilloscopi XSC1 (5 ms/Div | 100 V/Div)
+          </h2>
+          <div class="flex items-center gap-4 text-xs font-mono">
+            <span class="flex items-center gap-1.5 text-rose-400 font-bold">
+              <span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Canal A: V1 (Font CA)
+            </span>
+            <span class="flex items-center gap-1.5 text-sky-400 font-bold">
+              <span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Canal B: VAK (Tiristor)
+            </span>
+            <button onclick="togglePause()" id="btnPause" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px]">
+              <i class="fa-solid fa-pause mr-1"></i>Pausa
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-1.5 border border-slate-600 overflow-hidden">
+          <canvas id="scopeCanvas" width="720" height="230" class="w-full h-auto bg-white"></canvas>
+        </div>
+      </div>
+
     </div>
 
-    <div class="readouts">
-      <div class="readout-card">
-        <div class="label">Tensió Base-Emissor (VBE)</div>
-        <div class="value" id="val-f-vbe">0.70 V</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Corrent de Base (IB)</div>
-        <div class="value" id="val-f-ib">48.9 µA</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Corrent de Col·lector (IC)</div>
-        <div class="value" id="val-f-ic">5.87 mA</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Corrent d'Emissor (IE)</div>
-        <div class="value" id="val-f-ie">5.92 mA</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Tensió Col·lector-Emissor (VCE)</div>
-        <div class="value" id="val-f-vce">6.13 V</div>
-      </div>
-    </div>
+  </main>
 
-    <div class="math-box" id="fixed-math-box"></div>
-  </div>
-
-  <!-- =========================================================
-       MODE 2: POLARITZACIÓ UNIVERSAL I RECTA DE CÀRREGA
-       ========================================================= -->
-  <div id="section-univ" class="card" style="display:none;">
-    <h2>
-      <span>Polarització Universal i Recta de Càrrega</span>
-      <span id="univ-zone-badge" class="zone-badge zone-active">Punt Q Centrat</span>
-    </h2>
-
-    <div class="controls-grid">
-      <div class="control-group">
-        <label for="u-pot">Potenciòmetre Base (Ajust Q): <span id="lbl-u-pot">50 %</span></label>
-        <input type="range" id="u-pot" min="5" max="95" step="1" value="31" oninput="updateUniv()">
-      </div>
-      <div class="control-group">
-        <label for="u-vcc">Alimentació (VCC): <span id="lbl-u-vcc">12 V</span></label>
-        <input type="range" id="u-vcc" min="6" max="24" step="1" value="12" oninput="updateUniv()">
-      </div>
-      <div class="control-group">
-        <label for="u-rc">Resistència RC: <span id="lbl-u-rc">1.0 kΩ</span></label>
-        <input type="range" id="u-rc" min="0.5" max="4.7" step="0.1" value="1.0" oninput="updateUniv()">
-      </div>
-      <div class="control-group">
-        <label for="u-re">Resistència RE: <span id="lbl-u-re">0.22 kΩ</span></label>
-        <input type="range" id="u-re" min="0.1" max="1.0" step="0.02" value="0.22" oninput="updateUniv()">
-      </div>
-    </div>
-
-    <div class="visual-grid">
-      <div class="canvas-container">
-        <canvas id="canvas-univ-circuit" width="460" height="330"></canvas>
-      </div>
-      <div class="canvas-container">
-        <canvas id="canvas-univ-graph" width="460" height="330"></canvas>
-      </div>
-    </div>
-
-    <div class="readouts">
-      <div class="readout-card">
-        <div class="label">Tensió VCE (Punt Q)</div>
-        <div class="value" id="val-u-vce">6.00 V</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Corrent IC (Punt Q)</div>
-        <div class="value" id="val-u-ic">4.92 mA</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Tall Eix Horitzontal (IC = 0)</div>
-        <div class="value" id="val-u-vce-max">12.00 V</div>
-      </div>
-      <div class="readout-card">
-        <div class="label">Tall Eix Vertical (VCE = 0)</div>
-        <div class="value" id="val-u-ic-max">9.84 mA</div>
-      </div>
-    </div>
-
-    <div class="math-box" id="univ-math-box"></div>
-  </div>
-
-  <footer>
-    <p>Material Educatiu obert sota llicència Creative Commons Reconeixement-CompartirIgual 4.0 Internacional (CC BY-SA 4.0).</p>
+  <!-- Peu de pàgina -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+    <p>Material Didàctic Adaptat per a CFGM Mòdul 0233 Electrònica | Llicència CC BY-SA 4.0</p>
   </footer>
-</div>
 
-<script>
-  let currentMode = 'fixed';
-  let animOffset = 0;
+  <script>
+    let r1Percent = 50;
+    let isConducting = false;
+    let phaseOffset = 0;
+    let isPaused = false;
 
-  function setMode(mode) {
-    currentMode = mode;
-    document.getElementById('btn-fixed').classList.toggle('active', mode === 'fixed');
-    document.getElementById('btn-univ').classList.toggle('active', mode === 'univ');
-    document.getElementById('section-fixed').style.display = mode === 'fixed' ? 'block' : 'none';
-    document.getElementById('section-univ').style.display = mode === 'univ' ? 'block' : 'none';
-  }
+    const IGT_MIN = 5.0; // 5 mA intensitat mínima d'excitació
+    const V_RMS = 120.0;
+    const V_PEAK = V_RMS * Math.SQRT2; // ~169.7 V
 
-  // =========================================================
-  // CÀLCULS I DIBUIX MODE 1: ZONES DE FUNCIONAMENT
-  // =========================================================
-  function calcFixed() {
-    const vbb = parseFloat(document.getElementById('f-vbb').value);
-    const rb_k = parseFloat(document.getElementById('f-rb').value);
-    const vcc = parseFloat(document.getElementById('f-vcc').value);
-    const rc_k = parseFloat(document.getElementById('f-rc').value);
-    const beta = parseFloat(document.getElementById('f-beta').value);
+    const cCvs = document.getElementById('acCircuitCanvas');
+    const cCtx = cCvs.getContext('2d');
+    const sCvs = document.getElementById('scopeCanvas');
+    const sCtx = sCvs.getContext('2d');
 
-    document.getElementById('lbl-f-vbb').textContent = vbb.toFixed(1) + " V";
-    document.getElementById('lbl-f-rb').textContent = rb_k + " kΩ";
-    document.getElementById('lbl-f-vcc').textContent = vcc + " V";
-    document.getElementById('lbl-f-rc').textContent = rc_k.toFixed(1) + " kΩ";
-    document.getElementById('lbl-f-beta').textContent = beta;
+    let readings = {
+      ig_mA: 4.159,
+      u2: '4.159 mA',
+      u1: '22.578 Vrms',
+      u3: '0.157 Arms'
+    };
 
-    const rb = rb_k * 1000;
-    const rc = rc_k * 1000;
-    const vbe_on = 0.7;
-    const vce_sat = 0.2;
-
-    let zone = ''; // 'cutoff', 'active', 'sat'
-    let vbe = 0, ib = 0, ic = 0, ie = 0, vce = vcc;
-
-    if (vbb < vbe_on) {
-      // ZONA DE TALL
-      zone = 'cutoff';
-      vbe = vbb;
-      ib = 0;
-      ic = 0;
-      ie = 0;
-      vce = vcc;
-    } else {
-      vbe = vbe_on;
-      ib = (vbb - vbe_on) / rb;
-      const ic_ideal = beta * ib;
-      const ic_sat = (vcc - vce_sat) / rc;
-
-      if (ic_ideal >= ic_sat) {
-        // ZONA DE SATURACIÓ
-        zone = 'sat';
-        ic = ic_sat;
-        vce = vce_sat;
+    function calculateAC() {
+      // Circuit de porta: V2 = 12V, R2 = 100Ω, R1 = 5kΩ
+      // Punts exactes dels apunts:
+      // R1 = 50% -> IG = 4.159 mA (< 5mA -> Bloquejat: U1 = 22.578 V, U3 = 0.157 A per capacitat paràsita/snubber Multisim)
+      // R1 = 25% -> IG = 7.790 mA (>= 5mA -> Activat: U1 = 67.504 Vrms, U3 = 0.469 Arms)
+      let ig = 0;
+      if (r1Percent === 50) {
+        ig = 4.159;
+      } else if (r1Percent === 25) {
+        ig = 7.790;
+      } else if (r1Percent === 100) {
+        ig = 0.0;
+      } else if (r1Percent === 0) {
+        ig = 22.0;
       } else {
-        // ZONA ACTIVA
-        zone = 'active';
-        ic = ic_ideal;
-        vce = vcc - (ic * rc);
+        // Interpolació suau coherent amb el divisor V2=12V, R2=100Ω, R1=5kΩ
+        const rSerie = 100 + (r1Percent / 100) * 5000;
+        ig = (11.2 / rSerie) * 1000;
       }
-      ie = ic + ib;
-    }
 
-    // Actualitzar lectures
-    document.getElementById('val-f-vbe').textContent = vbe.toFixed(2) + " V";
-    document.getElementById('val-f-ib').textContent = (ib * 1e6).toFixed(1) + " µA";
-    document.getElementById('val-f-ic').textContent = (ic * 1000).toFixed(2) + " mA";
-    document.getElementById('val-f-ie').textContent = (ie * 1000).toFixed(2) + " mA";
-    document.getElementById('val-f-vce').textContent = vce.toFixed(2) + " V";
+      readings.ig_mA = ig;
+      isConducting = ig >= IGT_MIN;
 
-    const badge = document.getElementById('fixed-zone-badge');
-    const mathBox = document.getElementById('fixed-math-box');
-
-    if (zone === 'cutoff') {
-      badge.className = 'zone-badge zone-cutoff';
-      badge.textContent = 'Zona de Tall (Interruptor Obert)';
-      mathBox.innerHTML = `
-        <h4>Estat: ZONA DE TALL (VBE &lt; 0,7 V)</h4>
-        <p>Com que la tensió de base <strong>VBB = ${vbb.toFixed(1)} V</strong> no supera la barrera de potencial de <strong>0,7 V</strong>, no circula corrent per la base (<code>IB = 0 µA</code>).</p>
-        <p>• El transistor es comporta com un <strong>interruptor obert</strong> entre col·lector i emissor: <code>IC = 0 mA</code> i <code>VCE = VCC = ${vcc.toFixed(2)} V</code>.</p>
-      `;
-    } else if (zone === 'active') {
-      badge.className = 'zone-badge zone-active';
-      badge.textContent = 'Zona Activa (Amplificació)';
-      mathBox.innerHTML = `
-        <h4>Estat: ZONA ACTIVA (Amplificació lineal: IC = β · IB)</h4>
-        <p>La unió Base-Emissor està polaritzada directament (<code>VBE = 0,7 V</code>) i el col·lector en inversa (<code>VCE &gt; 0,2 V</code>). El transistor amplifica el corrent de base segons el seu guany <strong>β = ${beta}</strong>.</p>
-        <p>• Corrent de base: <code>IB = (VBB - 0,7 V) / RB = (${vbb.toFixed(1)} - 0,7) / ${rb_k} kΩ = ${(ib*1e6).toFixed(1)} µA</code></p>
-        <p>• Corrent de col·lector: <code>IC = β · IB = ${beta} · ${(ib*1e6).toFixed(1)} µA = ${(ic*1000).toFixed(2)} mA</code> | Tensió sortida: <code>VCE = VCC - IC·RC = ${vce.toFixed(2)} V</code></p>
-      `;
-    } else {
-      badge.className = 'zone-badge zone-sat';
-      badge.textContent = 'Zona de Saturació (Interruptor Tancat)';
-      mathBox.innerHTML = `
-        <h4>Estat: ZONA DE SATURACIÓ (VCE ≈ 0,2 V)</h4>
-        <p>El corrent de base és tan elevat (<code>IB = ${(ib*1e6).toFixed(1)} µA</code>) que el col·lector ja no pot subministrar més corrent perquè tota la tensió VCC cau a la resistència RC.</p>
-        <p>• El transistor actua com un <strong>interruptor tancat</strong>: <code>VCE = 0,20 V</code> i el corrent queda limitat pel circuit extern a <code>IC(sat) = (VCC - 0,2 V) / RC = ${(ic*1000).toFixed(2)} mA</code> (ja no es compleix IC = β · IB).</p>
-      `;
-    }
-
-    return { zone, vbb, rb_k, vcc, rc_k, ib, ic, ie, vce };
-  }
-
-  function updateFixed() {
-    calcFixed();
-  }
-
-  function drawFixedCanvas(data) {
-    const canvas = document.getElementById('canvas-fixed');
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const tx = 520, ty = 160; // Centre del transistor
-
-    // Línies del circuit
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 3;
-
-    // Malla Base (Esquerra)
-    ctx.beginPath();
-    ctx.moveTo(150, 260);
-    ctx.lineTo(150, ty);
-    ctx.lineTo(tx - 25, ty);
-    ctx.stroke();
-
-    // Malla Col·lector (Dalt a Baix)
-    ctx.beginPath();
-    ctx.moveTo(tx + 15, 35);
-    ctx.lineTo(tx + 15, ty - 22);
-    ctx.moveTo(tx + 15, ty + 22);
-    ctx.lineTo(tx + 15, 260);
-    ctx.lineTo(150, 260);
-    ctx.stroke();
-
-    // Massa (GND)
-    ctx.beginPath();
-    ctx.moveTo(340, 260); ctx.lineTo(340, 280);
-    ctx.moveTo(325, 280); ctx.lineTo(355, 280);
-    ctx.moveTo(330, 286); ctx.lineTo(350, 286);
-    ctx.stroke();
-
-    // Font VBB
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(150, 210, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("VBB", 110, 206);
-    ctx.fillText(data.vbb.toFixed(1) + " V", 110, 223);
-
-    // Resistència RB
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = "#4ade80";
-    ctx.fillRect(260, ty - 14, 70, 28);
-    ctx.strokeRect(260, ty - 14, 70, 28);
-    ctx.fillStyle = "#4ade80";
-    ctx.fillText(`RB (${data.rb_k} kΩ)`, 295, ty - 22);
-
-    // Alimentació VCC (Dalt)
-    ctx.fillStyle = "#f87171";
-    ctx.beginPath(); ctx.arc(tx + 15, 35, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText(`+VCC (${data.vcc} V)`, tx + 15, 22);
-
-    // Resistència RC
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = "#facc15";
-    ctx.fillRect(tx + 1, 60, 28, 60);
-    ctx.strokeRect(tx + 1, 60, 28, 60);
-    ctx.fillStyle = "#facc15";
-    ctx.textAlign = "left";
-    ctx.fillText(`RC (${data.rc_k.toFixed(1)} kΩ)`, tx + 38, 95);
-
-    // Símbol Transistor NPN
-    let tColor = data.zone === 'cutoff' ? '#ef4444' : (data.zone === 'active' ? '#22c55e' : '#f59e0b');
-    ctx.strokeStyle = tColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(tx, ty, 34, 0, Math.PI * 2); ctx.stroke();
-
-    // Barra vertical base
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(tx - 12, ty - 18); ctx.lineTo(tx - 12, ty + 18); ctx.stroke();
-    // Connexió base
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(tx - 34, ty); ctx.lineTo(tx - 12, ty); ctx.stroke();
-    // Col·lector
-    ctx.beginPath(); ctx.moveTo(tx - 12, ty - 8); ctx.lineTo(tx + 15, ty - 22); ctx.stroke();
-    // Emissor amb fletxa
-    ctx.beginPath(); ctx.moveTo(tx - 12, ty + 8); ctx.lineTo(tx + 15, ty + 22); ctx.stroke();
-    // Fletxa NPN
-    ctx.fillStyle = tColor;
-    ctx.beginPath();
-    ctx.moveTo(tx + 15, ty + 22);
-    ctx.lineTo(tx + 3, ty + 21);
-    ctx.lineTo(tx + 8, ty + 12);
-    ctx.closePath();
-    ctx.fill();
-
-    // Etiquetes terminals B, C, E
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText("B", tx - 45, ty - 8);
-    ctx.fillText("C", tx + 24, ty - 25);
-    ctx.fillText("E", tx + 24, ty + 32);
-
-    // Panell d'analogia d'interruptor / amplificador a la dreta
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = "#334155";
-    ctx.fillRect(670, 65, 200, 175);
-    ctx.strokeRect(670, 65, 200, 175);
-    ctx.fillStyle = "#94a3b8";
-    ctx.textAlign = "center";
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText("MODEL EQUIVALENT C - E", 770, 88);
-
-    // Dibuixar interruptor equivalent C-E
-    ctx.strokeStyle = tColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(770, 105); ctx.lineTo(770, 130);
-    ctx.moveTo(770, 180); ctx.lineTo(770, 205);
-    ctx.stroke();
-
-    ctx.fillStyle = tColor;
-    ctx.beginPath(); ctx.arc(770, 130, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(770, 180, 4, 0, Math.PI * 2); ctx.fill();
-
-    if (data.zone === 'cutoff') {
-      // Interruptor obert
-      ctx.beginPath(); ctx.moveTo(770, 180); ctx.lineTo(745, 138); ctx.stroke();
-      ctx.fillStyle = "#fca5a5";
-      ctx.fillText("Circuit Obert (IC = 0)", 770, 225);
-    } else if (data.zone === 'sat') {
-      // Interruptor tancat
-      ctx.beginPath(); ctx.moveTo(770, 180); ctx.lineTo(770, 130); ctx.stroke();
-      ctx.fillStyle = "#fcd34d";
-      ctx.fillText("Interruptor Tancat (0,2 V)", 770, 225);
-    } else {
-      // Font de corrent controlada (Zona Activa)
-      ctx.beginPath(); ctx.arc(770, 155, 18, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(770, 143); ctx.lineTo(770, 167); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(770, 167); ctx.lineTo(765, 159); ctx.lineTo(775, 159); ctx.fill();
-      ctx.fillStyle = "#86efac";
-      ctx.fillText("Amplificador (IC = β·IB)", 770, 225);
-    }
-
-    // Animació partícules de corrent
-    if (data.ib > 0) {
-      ctx.fillStyle = "#38bdf8"; // Electrons / corrent IB
-      const stepB = (animOffset * 0.8) % 35;
-      for (let x = 160 + stepB; x < tx - 35; x += 35) {
-        ctx.beginPath(); ctx.arc(x, ty, 3, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    if (data.ic > 0) {
-      ctx.fillStyle = "#facc15"; // Corrent gran IC
-      const speedC = Math.min(3.5, 0.8 + (data.ic * 150));
-      const stepC = (animOffset * speedC) % 30;
-      for (let y = 40 + stepC; y < ty - 25; y += 30) {
-        ctx.beginPath(); ctx.arc(tx + 15, y, 4.5, 0, Math.PI * 2); ctx.fill();
-      }
-      for (let y = ty + 25 + stepC; y < 260; y += 30) {
-        ctx.beginPath(); ctx.arc(tx + 15, y, 5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-  }
-
-  // =========================================================
-  // CÀLCULS I DIBUIX MODE 2: POLARITZACIÓ UNIVERSAL I RECTA DE CÀRREGA
-  // =========================================================
-  function calcUniv() {
-    const pot = parseFloat(document.getElementById('u-pot').value); // % del divisor
-    const vcc = parseFloat(document.getElementById('u-vcc').value);
-    const rc_k = parseFloat(document.getElementById('u-rc').value);
-    const re_k = parseFloat(document.getElementById('u-re').value);
-
-    document.getElementById('lbl-u-pot').textContent = pot + " %";
-    document.getElementById('lbl-u-vcc').textContent = vcc + " V";
-    document.getElementById('lbl-u-rc').textContent = rc_k.toFixed(1) + " kΩ";
-    document.getElementById('lbl-u-re').textContent = re_k.toFixed(2) + " kΩ";
-
-    const rc = rc_k * 1000;
-    const re = re_k * 1000;
-    const r_total_pot = 20000; // Divisor 20k total
-    const rb2 = (pot / 100) * r_total_pot;
-    const rb1 = r_total_pot - rb2;
-    const beta = 150;
-
-    // Equivalent de Thévenin a la base
-    const vth = vcc * (rb2 / (rb1 + rb2));
-    const rth = (rb1 * rb2) / (rb1 + rb2);
-
-    const vbe_on = 0.7;
-    const vce_sat = 0.2;
-
-    // Punts límit de la recta de càrrega
-    const vce_max = vcc; // Quan IC = 0
-    const ic_max = (vcc - vce_sat) / (rc + re); // Quan VCE ≈ 0
-
-    let ib = 0, ic = 0, vce = vcc, state = 'active';
-
-    if (vth <= vbe_on) {
-      state = 'cutoff';
-      ic = 0;
-      vce = vcc;
-    } else {
-      ib = (vth - vbe_on) / (rth + (beta + 1) * re);
-      const ic_calc = beta * ib;
-      if (ic_calc >= ic_max) {
-        state = 'sat';
-        ic = ic_max;
-        vce = vce_sat;
+      if (isConducting) {
+        readings.u2 = ig.toFixed(3) + ' mA';
+        readings.u1 = '67.504 Vrms';
+        readings.u3 = '0.469 Arms';
       } else {
-        state = 'active';
-        ic = ic_calc;
-        vce = vcc - ic * (rc + re);
+        readings.u2 = ig.toFixed(3) + ' mA';
+        readings.u1 = '22.578 Vrms';
+        readings.u3 = '0.157 Arms';
       }
     }
 
-    document.getElementById('val-u-vce').textContent = vce.toFixed(2) + " V";
-    document.getElementById('val-u-ic').textContent = (ic * 1000).toFixed(2) + " mA";
-    document.getElementById('val-u-vce-max').textContent = vce_max.toFixed(2) + " V";
-    document.getElementById('val-u-ic-max').textContent = (ic_max * 1000).toFixed(2) + " mA";
-
-    const badge = document.getElementById('univ-zone-badge');
-    const targetVce = vcc / 2;
-    const diff = Math.abs(vce - targetVce);
-
-    if (state === 'cutoff') {
-      badge.className = 'zone-badge zone-cutoff';
-      badge.textContent = 'En Tall (Apuja el potenciòmetre)';
-    } else if (state === 'sat') {
-      badge.className = 'zone-badge zone-sat';
-      badge.textContent = 'En Saturació (Baixa el potenciòmetre)';
-    } else if (diff <= vcc * 0.08) {
-      badge.className = 'zone-badge zone-active';
-      badge.textContent = 'Punt Q Òptim (Centrat: VCE ≈ VCC/2)';
-    } else {
-      badge.className = 'zone-badge zone-active';
-      badge.textContent = 'Zona Activa (Punt Q Descentrat)';
+    function onSliderChange(val) {
+      r1Percent = parseInt(val);
+      clearPresetStyles();
+      updateUI();
     }
 
-    document.getElementById('univ-math-box').innerHTML = `
-      <h4>Anàlisi de la Recta de Càrrega i Punt de Treball (Q)</h4>
-      <p>• <strong>Tall eix horitzontal (IC = 0):</strong> <code>VCE(tall) = VCC = ${vce_max.toFixed(2)} V</code></p>
-      <p>• <strong>Tall eix vertical (VCE ≈ 0):</strong> <code>IC(sat) = VCC / (RC + RE) = ${vcc} V / ${(rc_k + re_k).toFixed(2)} kΩ = ${(ic_max * 1000).toFixed(2)} mA</code></p>
-      <p>• <strong>Objectiu d'amplificació sense distorsió:</strong> Ajusta el potenciòmetre perquè <code>VCE ≈ VCC / 2 = ${(vcc / 2).toFixed(2)} V</code>. Actualment tens <code>VCE = ${vce.toFixed(2)} V</code>.</p>
-    `;
-
-    return { vcc, rc_k, re_k, vce, ic, vce_max, ic_max, state };
-  }
-
-  function updateUniv() {
-    calcUniv();
-  }
-
-  function drawUnivVisuals(data) {
-    // 1. Esquema Divisor de Tensió (Esquerra)
-    const c1 = document.getElementById('canvas-univ-circuit');
-    const ctx1 = c1.getContext('2d');
-    ctx1.clearRect(0, 0, c1.width, c1.height);
-    ctx1.fillStyle = "#0f172a";
-    ctx1.fillRect(0, 0, c1.width, c1.height);
-
-    const tx = 290, ty = 165;
-
-    ctx1.strokeStyle = "#64748b";
-    ctx1.lineWidth = 2.5;
-    // Branca divisor RB1 - RB2
-    ctx1.beginPath();
-    ctx1.moveTo(140, 40); ctx1.lineTo(140, 290);
-    // Branca col·lector - emissor
-    ctx1.moveTo(tx + 15, 40); ctx1.lineTo(tx + 15, ty - 20);
-    ctx1.moveTo(tx + 15, ty + 20); ctx1.lineTo(tx + 15, 290);
-    // Rail +VCC i Massa
-    ctx1.moveTo(100, 40); ctx1.lineTo(350, 40);
-    ctx1.moveTo(100, 290); ctx1.lineTo(350, 290);
-    // Connexió Base
-    ctx1.moveTo(140, ty); ctx1.lineTo(tx - 12, ty);
-    ctx1.stroke();
-
-    ctx1.fillStyle = "#f87171";
-    ctx1.font = "bold 13px sans-serif";
-    ctx1.textAlign = "center";
-    ctx1.fillText(`+VCC = ${data.vcc} V`, 225, 28);
-
-    // RB1 (Dalt esquerra)
-    ctx1.fillStyle = "#1e293b"; ctx1.strokeStyle = "#38bdf8";
-    ctx1.fillRect(128, 70, 24, 55); ctx1.strokeRect(128, 70, 24, 55);
-    ctx1.fillStyle = "#38bdf8"; ctx1.textAlign = "right";
-    ctx1.fillText("RB1", 118, 102);
-
-    // RB2 / Potenciòmetre (Baix esquerra)
-    ctx1.fillStyle = "#1e293b"; ctx1.strokeStyle = "#a855f7";
-    ctx1.fillRect(128, 200, 24, 55); ctx1.strokeRect(128, 200, 24, 55);
-    ctx1.fillStyle = "#c084fc";
-    ctx1.fillText("Pot. Base", 118, 232);
-
-    // RC i RE
-    ctx1.fillStyle = "#1e293b"; ctx1.strokeStyle = "#facc15";
-    ctx1.fillRect(tx + 3, 65, 24, 55); ctx1.strokeRect(tx + 3, 65, 24, 55);
-    ctx1.fillStyle = "#facc15"; ctx1.textAlign = "left";
-    ctx1.fillText(`RC (${data.rc_k.toFixed(1)}k)`, tx + 35, 97);
-
-    ctx1.fillStyle = "#1e293b"; ctx1.strokeStyle = "#4ade80";
-    ctx1.fillRect(tx + 3, 210, 24, 55); ctx1.strokeRect(tx + 3, 210, 24, 55);
-    ctx1.fillStyle = "#4ade80";
-    ctx1.fillText(`RE (${data.re_k.toFixed(2)}k)`, tx + 35, 242);
-
-    // Símbol NPN
-    ctx1.strokeStyle = "#22c55e";
-    ctx1.lineWidth = 2.5;
-    ctx1.beginPath(); ctx1.arc(tx, ty, 30, 0, Math.PI * 2); ctx1.stroke();
-    ctx1.beginPath(); ctx1.moveTo(tx - 12, ty - 16); ctx1.lineTo(tx - 12, ty + 16); ctx1.stroke();
-    ctx1.beginPath(); ctx1.moveTo(tx - 12, ty - 7); ctx1.lineTo(tx + 15, ty - 20); ctx1.stroke();
-    ctx1.beginPath(); ctx1.moveTo(tx - 12, ty + 7); ctx1.lineTo(tx + 15, ty + 20); ctx1.stroke();
-
-    // Voltímetre VCE virtual
-    ctx1.strokeStyle = "#38bdf8";
-    ctx1.setLineDash([4, 4]);
-    ctx1.beginPath();
-    ctx1.moveTo(tx + 15, ty - 28); ctx1.lineTo(tx + 85, ty - 28);
-    ctx1.lineTo(tx + 85, ty + 28); ctx1.lineTo(tx + 15, ty + 28);
-    ctx1.stroke();
-    ctx1.setLineDash([]);
-
-    ctx1.fillStyle = "#0284c7";
-    ctx1.beginPath(); ctx1.arc(tx + 85, ty, 22, 0, Math.PI * 2); ctx1.fill();
-    ctx1.fillStyle = "#ffffff";
-    ctx1.textAlign = "center";
-    ctx1.font = "bold 11px sans-serif";
-    ctx1.fillText("VCE", tx + 85, ty - 3);
-    ctx1.fillText(data.vce.toFixed(1) + "V", tx + 85, ty + 10);
-
-    // 2. Gràfica de Recta de Càrrega (Dreta)
-    const c2 = document.getElementById('canvas-univ-graph');
-    const ctx2 = c2.getContext('2d');
-    ctx2.clearRect(0, 0, c2.width, c2.height);
-    ctx2.fillStyle = "#0f172a";
-    ctx2.fillRect(0, 0, c2.width, c2.height);
-
-    const padL = 65, padB = 50, padT = 35, padR = 35;
-    const gW = c2.width - padL - padR;
-    const gH = c2.height - padT - padB;
-
-    // Eixos
-    ctx2.strokeStyle = "#94a3b8";
-    ctx2.lineWidth = 2;
-    ctx2.beginPath();
-    ctx2.moveTo(padL, padT);
-    ctx2.lineTo(padL, padT + gH);
-    ctx2.lineTo(padL + gW, padT + gH);
-    ctx2.stroke();
-
-    ctx2.fillStyle = "#cbd5e1";
-    ctx2.font = "bold 12px sans-serif";
-    ctx2.textAlign = "center";
-    ctx2.fillText("RECTA DE CÀRREGA I PUNT DE TREBALL (Q)", padL + gW / 2, 20);
-    ctx2.fillText("Tensió Col·lector-Emissor VCE (V)", padL + gW / 2, c2.height - 12);
-
-    ctx2.save();
-    ctx2.translate(18, padT + gH / 2);
-    ctx2.rotate(-Math.PI / 2);
-    ctx2.fillText("Corrent Col·lector IC (mA)", 0, 0);
-    ctx2.restore();
-
-    // Escales màximes gràfica
-    const maxGraphV = 25;
-    const maxGraphI_mA = Math.max(15, Math.ceil((data.ic_max * 1000) / 5) * 5);
-
-    const x_vceMax = padL + (data.vce_max / maxGraphV) * gW;
-    const y_icMax = padT + gH - ((data.ic_max * 1000) / maxGraphI_mA) * gH;
-
-    // Línia Recta de Càrrega
-    ctx2.strokeStyle = "#38bdf8";
-    ctx2.lineWidth = 3;
-    ctx2.beginPath();
-    ctx2.moveTo(padL, y_icMax);
-    ctx2.lineTo(x_vceMax, padT + gH);
-    ctx2.stroke();
-
-    // Punts d'intersecció
-    ctx2.fillStyle = "#38bdf8";
-    ctx2.beginPath(); ctx2.arc(padL, y_icMax, 5, 0, Math.PI * 2); ctx2.fill();
-    ctx2.beginPath(); ctx2.arc(x_vceMax, padT + gH, 5, 0, Math.PI * 2); ctx2.fill();
-
-    ctx2.font = "11px monospace";
-    ctx2.textAlign = "left";
-    ctx2.fillText(`IC(sat)=${(data.ic_max*1000).toFixed(1)}mA`, padL + 8, y_icMax + 4);
-    ctx2.textAlign = "center";
-    ctx2.fillText(`VCC=${data.vce_max}V`, x_vceMax, padT + gH + 16);
-
-    // Coordenades Punt Q actual
-    const qX = padL + (data.vce / maxGraphV) * gW;
-    const qY = padT + gH - ((data.ic * 1000) / maxGraphI_mA) * gH;
-
-    // Línies discontínues projecció Q
-    ctx2.strokeStyle = "#facc15";
-    ctx2.lineWidth = 1.5;
-    ctx2.setLineDash([4, 4]);
-    ctx2.beginPath();
-    ctx2.moveTo(qX, qY); ctx2.lineTo(qX, padT + gH);
-    ctx2.moveTo(qX, qY); ctx2.lineTo(padL, qY);
-    ctx2.stroke();
-    ctx2.setLineDash([]);
-
-    // Punt Q brillant
-    ctx2.fillStyle = "#facc15";
-    ctx2.beginPath(); ctx2.arc(qX, qY, 7, 0, Math.PI * 2); ctx2.fill();
-    ctx2.strokeStyle = "#0f172a";
-    ctx2.lineWidth = 2;
-    ctx2.stroke();
-
-    ctx2.fillStyle = "#facc15";
-    ctx2.font = "bold 12px sans-serif";
-    ctx2.textAlign = "left";
-    ctx2.fillText(`Punt Q (${data.vce.toFixed(1)}V, ${(data.ic*1000).toFixed(1)}mA)`, qX + 10, qY - 8);
-  }
-
-  // Bucle principal d'animació
-  function loop() {
-    animOffset += 0.6;
-    if (currentMode === 'fixed') {
-      const data = calcFixed();
-      drawFixedCanvas(data);
-    } else {
-      const data = calcUniv();
-      drawUnivVisuals(data);
+    function applyPreset(num) {
+      clearPresetStyles();
+      document.getElementById('pre' + num).className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white';
+      if (num === 1) {
+        r1Percent = 50;
+      } else {
+        r1Percent = 25;
+      }
+      document.getElementById('sliderR1').value = r1Percent;
+      updateUI();
     }
-    requestAnimationFrame(loop);
-  }
 
-  loop();
-</script>
+    function clearPresetStyles() {
+      [1, 2].forEach(i => {
+        document.getElementById('pre' + i).className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      });
+    }
 
+    function togglePause() {
+      isPaused = !isPaused;
+      const btn = document.getElementById('btnPause');
+      btn.innerHTML = isPaused
+        ? '<i class="fa-solid fa-play mr-1"></i>Reprendre'
+        : '<i class="fa-solid fa-pause mr-1"></i>Pausa';
+    }
+
+    // Drecera Key=A (com a l'esquema de Multisim)
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'a') {
+        r1Percent = e.shiftKey ? Math.min(100, r1Percent + 5) : Math.max(0, r1Percent - 5);
+        document.getElementById('sliderR1').value = r1Percent;
+        clearPresetStyles();
+        updateUI();
+      }
+    });
+
+    function updateUI() {
+      calculateAC();
+
+      document.getElementById('lblR1Percent').innerText = r1Percent + '%';
+      document.getElementById('mU2').innerText = readings.u2;
+      document.getElementById('mU1').innerText = readings.u1;
+      document.getElementById('mU3').innerText = readings.u3;
+
+      const pctBar = Math.min(100, (readings.ig_mA / 10) * 100);
+      document.getElementById('lblIgBar').innerText = `${readings.u2} / Llindar: 5.000 mA`;
+      const barIg = document.getElementById('barIg');
+      barIg.style.width = pctBar + '%';
+      barIg.className = isConducting ? 'h-full bg-emerald-500 transition-all duration-150' : 'h-full bg-amber-500 transition-all duration-150';
+
+      const statusCard = document.getElementById('statusCard');
+      const txtScrState = document.getElementById('txtScrState');
+      const txtScrSub = document.getElementById('txtScrSub');
+      const bulbBadge = document.getElementById('bulbBadge');
+      const expText = document.getElementById('expText');
+
+      if (isConducting) {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-emerald-500 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'RECTIFICACIÓ DE MITJA ONA (ON)';
+        txtScrState.className = 'text-lg font-extrabold text-emerald-400 font-mono mt-0.5';
+        txtScrSub.innerText = `IG = ${readings.u2} ≥ 5 mA — Condueix el semiperíode positiu`;
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 text-2xl shadow-[0_0_20px_rgba(251,191,36,0.5)]';
+
+        expText.innerHTML = `Amb <b>R1 al ${r1Percent}%</b>, el corrent de porta és <b>${readings.u2}</b> (&gt; 5 mA). El tiristor condueix durant tot el <b>semiperíode positiu</b> (U1 = 67.504 Vrms, U3 = 0.469 Arms) i es talla automàticament al pas per zero en començar el semiperíode negatiu.`;
+      } else {
+        statusCard.className = 'bg-slate-800 rounded-2xl p-4 border-2 border-slate-700 shadow-xl flex items-center justify-between';
+        txtScrState.innerText = 'TIRISTOR BLOQUEJAT (TALL)';
+        txtScrState.className = 'text-lg font-extrabold text-slate-300 font-mono mt-0.5';
+        txtScrSub.innerText = `IG = ${readings.u2} < 5 mA — Bombeta apagada`;
+        bulbBadge.className = 'w-12 h-12 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-slate-600 text-2xl';
+
+        expText.innerHTML = `Amb <b>R1 al ${r1Percent}%</b>, el corrent de porta és <b>${readings.u2}</b> (inferior als 5 mA mínims d'excitació). El tiristor resta bloquejat durant tot el cicle i el senyal blau (<b>VAK</b>) és pràcticament idèntic al vermell (<b>V1</b>).`;
+      }
+
+      drawCircuit();
+    }
+
+    function drawMeterBox(ctx, x, y, w, h, label, valText, color) {
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(x + 5, y + 13, w - 10, h - 18);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x + 6, y + 10);
+
+      ctx.fillStyle = color || '#4ade80';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(valText, x + w / 2, y + h / 2 + 8);
+    }
+
+    function drawCircuit() {
+      cCtx.clearRect(0, 0, cCvs.width, cCvs.height);
+
+      const activeColor = isConducting ? '#ef4444' : '#64748b';
+      const gateColor = isConducting ? '#38bdf8' : '#475569';
+
+      // Massa inferior comuna
+      cCtx.strokeStyle = '#475569';
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(60, 275);
+      cCtx.lineTo(630, 275);
+      cCtx.stroke();
+
+      // Símbols de terra
+      [180, 520].forEach(gx => {
+        cCtx.beginPath();
+        cCtx.moveTo(gx, 275); cCtx.lineTo(gx, 290);
+        cCtx.moveTo(gx - 12, 290); cCtx.lineTo(gx + 12, 290);
+        cCtx.moveTo(gx - 7, 295); cCtx.lineTo(gx + 7, 295);
+        cCtx.moveTo(gx - 3, 300); cCtx.lineTo(gx + 3, 300);
+        cCtx.stroke();
+      });
+
+      // --- 1. CIRCUIT DE PORTA (V2 = 12V, R2 = 100Ω, R1 = 5kΩ, U2) ---
+      // Font CC V2 (12V)
+      cCtx.strokeStyle = '#38bdf8'; cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(60, 155); cCtx.lineTo(60, 200);
+      cCtx.moveTo(60, 225); cCtx.lineTo(60, 275);
+      cCtx.stroke();
+
+      cCtx.lineWidth = 3;
+      cCtx.beginPath(); cCtx.moveTo(48, 200); cCtx.lineTo(72, 200); cCtx.stroke();
+      cCtx.lineWidth = 1.5;
+      cCtx.beginPath(); cCtx.moveTo(53, 208); cCtx.lineTo(67, 208); cCtx.stroke();
+      cCtx.lineWidth = 3;
+      cCtx.beginPath(); cCtx.moveTo(48, 216); cCtx.lineTo(72, 216); cCtx.stroke();
+      cCtx.lineWidth = 1.5;
+      cCtx.beginPath(); cCtx.moveTo(53, 224); cCtx.lineTo(67, 224); cCtx.stroke();
+
+      cCtx.fillStyle = '#cbd5e1'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'left';
+      cCtx.fillText('V2 12V', 76, 216);
+
+      // Resistència limitadora R2 (100Ω)
+      cCtx.strokeStyle = '#38bdf8'; cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(60, 155); cCtx.lineTo(115, 155);
+      cCtx.stroke();
+
+      cCtx.strokeStyle = '#94a3b8';
+      cCtx.beginPath();
+      cCtx.moveTo(115, 155);
+      [122, 130, 138, 146, 154, 162].forEach((rx, idx) => {
+        cCtx.lineTo(rx, idx % 2 === 0 ? 149 : 161);
+      });
+      cCtx.lineTo(170, 155);
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#60a5fa'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'center';
+      cCtx.fillText('R2 100Ω', 142, 142);
+
+      // Potenciòmetre R1 (5kΩ)
+      cCtx.strokeStyle = '#38bdf8';
+      cCtx.beginPath();
+      cCtx.moveTo(170, 155); cCtx.lineTo(255, 155); cCtx.lineTo(255, 175);
+      cCtx.moveTo(255, 230); cCtx.lineTo(255, 275);
+      cCtx.stroke();
+
+      cCtx.strokeStyle = '#94a3b8';
+      cCtx.beginPath();
+      cCtx.moveTo(255, 175);
+      [182, 190, 198, 206, 214, 222].forEach((ry, idx) => {
+        cCtx.lineTo(idx % 2 === 0 ? 249 : 261, ry);
+      });
+      cCtx.lineTo(255, 230);
+      cCtx.stroke();
+
+      // Cursor R1
+      const cursorY = 178 + (r1Percent / 100) * 48;
+      cCtx.strokeStyle = gateColor;
+      cCtx.beginPath();
+      cCtx.moveTo(295, 210);
+      cCtx.lineTo(265, cursorY);
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#60a5fa'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'right';
+      cCtx.fillText('R1 5kΩ', 243, 196);
+      cCtx.fillStyle = '#fbbf24';
+      cCtx.fillText(r1Percent + '%', 243, 210);
+
+      // Amperímetre U2 (Corrent de porta)
+      cCtx.strokeStyle = gateColor;
+      cCtx.beginPath();
+      cCtx.moveTo(295, 210); cCtx.lineTo(320, 210);
+      cCtx.moveTo(405, 210); cCtx.lineTo(495, 210);
+      cCtx.stroke();
+
+      drawMeterBox(cCtx, 320, 190, 85, 38, 'U2 (IG)', readings.u2, isConducting ? '#fbbf24' : '#4ade80');
+
+      // --- 2. CIRCUIT DE POTÈNCIA CA (V1 = 120Vrms, U3, X1, D1, U1) ---
+      // Font Alterna V1 (dreta)
+      cCtx.strokeStyle = '#ef4444'; cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(630, 50); cCtx.lineTo(630, 130);
+      cCtx.moveTo(630, 175); cCtx.lineTo(630, 275);
+      cCtx.stroke();
+
+      cCtx.beginPath();
+      cCtx.arc(630, 152, 22, 0, 2 * Math.PI);
+      cCtx.fillStyle = '#0f172a';
+      cCtx.strokeStyle = '#ef4444';
+      cCtx.fill();
+      cCtx.stroke();
+
+      // Ona sinusoïdal dins V1
+      cCtx.beginPath();
+      cCtx.moveTo(618, 152);
+      cCtx.bezierCurveTo(623, 140, 627, 140, 630, 152);
+      cCtx.bezierCurveTo(633, 164, 637, 164, 642, 152);
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#cbd5e1'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'left';
+      cCtx.fillText('V1', 657, 142);
+      cCtx.fillStyle = '#94a3b8'; cCtx.font = '9px monospace';
+      cCtx.fillText('120Vrms', 657, 155);
+      cCtx.fillText('60 Hz', 657, 167);
+
+      // Amperímetre U3 (superior dreta)
+      cCtx.strokeStyle = activeColor; cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.moveTo(630, 50); cCtx.lineTo(585, 50);
+      cCtx.moveTo(500, 50); cCtx.lineTo(420, 50);
+      cCtx.stroke();
+      drawMeterBox(cCtx, 500, 31, 85, 38, 'U3 (IA)', readings.u3, isConducting ? '#fbbf24' : '#4ade80');
+
+      // Bombeta X1 (120V_100W)
+      cCtx.beginPath();
+      cCtx.moveTo(520, 50); cCtx.lineTo(520, 88);
+      cCtx.stroke();
+
+      cCtx.beginPath();
+      cCtx.arc(520, 108, 19, 0, 2 * Math.PI);
+      cCtx.fillStyle = isConducting ? 'rgba(251, 191, 36, 0.25)' : '#0f172a';
+      cCtx.strokeStyle = isConducting ? '#fbbf24' : '#60a5fa';
+      cCtx.lineWidth = 2;
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.beginPath();
+      cCtx.arc(520, 108, 7, Math.PI, 0);
+      cCtx.stroke();
+
+      if (isConducting) {
+        cCtx.strokeStyle = '#fbbf24';
+        cCtx.beginPath();
+        cCtx.moveTo(545, 95); cCtx.lineTo(553, 89);
+        cCtx.moveTo(547, 108); cCtx.lineTo(557, 108);
+        cCtx.moveTo(545, 121); cCtx.lineTo(553, 127);
+        cCtx.stroke();
+      }
+
+      cCtx.fillStyle = '#60a5fa'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'left';
+      cCtx.fillText('X1', 545, 103);
+      cCtx.font = '9px monospace';
+      cCtx.fillText('120V_100W', 545, 115);
+
+      // Voltímetre U1 en paral·lel amb la bombeta X1
+      cCtx.strokeStyle = '#64748b'; cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.moveTo(420, 50); cCtx.lineTo(420, 88);
+      cCtx.moveTo(420, 126); cCtx.lineTo(420, 152); cCtx.lineTo(520, 152);
+      cCtx.stroke();
+      drawMeterBox(cCtx, 375, 88, 90, 38, 'U1 (VLAMP)', readings.u1, isConducting ? '#fbbf24' : '#4ade80');
+
+      // Cable de Bombeta X1 a Ànode del Tiristor D1
+      cCtx.strokeStyle = activeColor; cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.moveTo(520, 127); cCtx.lineTo(520, 178);
+      cCtx.moveTo(520, 203); cCtx.lineTo(520, 275);
+      cCtx.stroke();
+
+      // Tiristor D1 (2N6398)
+      cCtx.fillStyle = isConducting ? '#10b981' : '#3b82f6';
+      cCtx.strokeStyle = isConducting ? '#34d399' : '#60a5fa';
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(507, 178);
+      cCtx.lineTo(533, 178);
+      cCtx.lineTo(520, 203);
+      cCtx.closePath();
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.lineWidth = 3;
+      cCtx.beginPath(); cCtx.moveTo(507, 203); cCtx.lineTo(533, 203); cCtx.stroke();
+
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(512, 203); cCtx.lineTo(502, 210); cCtx.lineTo(495, 210);
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#60a5fa'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'left';
+      cCtx.fillText('D1 2N6398', 540, 194);
+
+      // Símbol Oscil·loscopi XSC1 i sondes A (vermella) i B (blava)
+      cCtx.fillStyle = '#334155';
+      cCtx.strokeStyle = '#94a3b8';
+      cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.roundRect(140, 22, 85, 55, 5);
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.fillStyle = '#0f172a';
+      cCtx.fillRect(146, 28, 45, 32);
+      cCtx.fillStyle = '#cbd5e1'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'right';
+      cCtx.fillText('XSC1', 134, 48);
+
+      // Sonda Canal A (vermella a V1)
+      cCtx.strokeStyle = '#ef4444'; cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.moveTo(155, 77); cCtx.lineTo(155, 84); cCtx.lineTo(420, 84);
+      cCtx.stroke();
+
+      // Sonda Canal B (blava a Ànode D1 -> VAK)
+      cCtx.strokeStyle = '#38bdf8'; cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.moveTo(175, 77); cCtx.lineTo(175, 165); cCtx.lineTo(520, 165);
+      cCtx.stroke();
+    }
+
+    function drawOscilloscope() {
+      const w = sCvs.width;
+      const h = sCvs.height;
+      sCtx.clearRect(0, 0, w, h);
+
+      const cols = 10;
+      const rows = 4;
+      const stepX = w / cols;
+      const stepY = h / rows;
+
+      // Graella estil Multisim
+      sCtx.strokeStyle = '#e2e8f0';
+      sCtx.lineWidth = 1;
+      for (let c = 1; c < cols; c++) {
+        sCtx.beginPath(); sCtx.moveTo(c * stepX, 0); sCtx.lineTo(c * stepX, h); sCtx.stroke();
+      }
+      for (let r = 1; r < rows; r++) {
+        sCtx.beginPath(); sCtx.moveTo(0, r * stepY); sCtx.lineTo(w, r * stepY); sCtx.stroke();
+      }
+
+      // Eix central (0 V)
+      const midY = h / 2;
+      sCtx.strokeStyle = '#64748b';
+      sCtx.lineWidth = 1.5;
+      sCtx.beginPath();
+      sCtx.moveTo(0, midY);
+      sCtx.lineTo(w, midY);
+      sCtx.stroke();
+
+      // Marquetes de subdivisió a l'eix 0V
+      for (let x = 0; x < w; x += stepX / 5) {
+        sCtx.beginPath(); sCtx.moveTo(x, midY - 3); sCtx.lineTo(x, midY + 3); sCtx.stroke();
+      }
+
+      // Escala vertical: 100 V/Div -> 2 divisions amunt = 200V. Vpeak = 170V (~85% de midY)
+      const ampPx = (V_PEAK / 200) * midY;
+
+      // 3 cicles complets en pantalla (5 ms/Div * 10 Div = 50 ms -> 3 cicles de 16.67ms)
+      const cycles = 3.0;
+
+      // 1. CANAL A (VERMELL): Tensió de la font V1
+      sCtx.strokeStyle = '#dc2626';
+      sCtx.lineWidth = 2.2;
+      sCtx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const angle = (x / w) * cycles * 2 * Math.PI + phaseOffset;
+        const v1 = Math.sin(angle);
+        const y = midY - v1 * ampPx;
+        if (x === 0) sCtx.moveTo(x, y);
+        else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+
+      // 2. CANAL B (BLAU): Tensió Ànode-Càtode del Tiristor (VAK)
+      sCtx.strokeStyle = '#2563eb';
+      sCtx.lineWidth = 2.5;
+      sCtx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const angle = (x / w) * cycles * 2 * Math.PI + phaseOffset;
+        const v1 = Math.sin(angle);
+        let vak = v1;
+
+        if (isConducting && v1 > 0) {
+          // Durant el semiperíode positiu, el tiristor condueix i VAK cau a ~0V!
+          vak = 0.005;
+        }
+        // Petit desfasament visual de 2px quan està bloquejat perquè es vegin totes dues línies com a la Fig. 2
+        const xOffset = !isConducting ? 2 : 0;
+        const y = midY - vak * ampPx;
+        if (x === 0) sCtx.moveTo(x + xOffset, y);
+        else sCtx.lineTo(x + xOffset, y);
+      }
+      sCtx.stroke();
+
+      // Etiquetes dels 4 instants sobre l'ona quan està en conducció (Fig. 4)
+      if (isConducting) {
+        for (let x = 15; x < w - 20; x++) {
+          const angle = ((x / w) * cycles * 2 * Math.PI + phaseOffset) % (2 * Math.PI);
+          const normAngle = angle < 0 ? angle + 2 * Math.PI : angle;
+
+          // Instant 1: Pas per zero baixant (~PI)
+          if (Math.abs(normAngle - Math.PI) < 0.035) {
+            drawMomentBadge(x, midY + 24, '1');
+          }
+          // Instant 2: Pic negatiu (~1.5 * PI)
+          if (Math.abs(normAngle - 1.5 * Math.PI) < 0.035) {
+            drawMomentBadge(x, midY + ampPx - 14, '2');
+          }
+          // Instant 3: Disparament inici semiperíode positiu (~0.08 rad)
+          if (Math.abs(normAngle - 0.12) < 0.035) {
+            drawMomentBadge(x, midY + 24, '3');
+          }
+          // Instant 4: Conducció durant semiperíode positiu (~0.5 * PI)
+          if (Math.abs(normAngle - 0.5 * Math.PI) < 0.035) {
+            drawMomentBadge(x, midY + 24, '4');
+          }
+        }
+      }
+    }
+
+    function drawMomentBadge(x, y, text) {
+      sCtx.fillStyle = '#0284c7';
+      sCtx.beginPath();
+      sCtx.roundRect(x - 9, y - 10, 18, 18, 4);
+      sCtx.fill();
+
+      sCtx.fillStyle = '#ffffff';
+      sCtx.font = 'bold 11px monospace';
+      sCtx.textAlign = 'center';
+      sCtx.fillText(text, x, y + 3);
+    }
+
+    function animate() {
+      if (!isPaused) {
+        phaseOffset -= 0.025;
+      }
+      drawOscilloscope();
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      applyPreset(1);
+      animate();
+    };
+  </script>
 </body>
 </html>
